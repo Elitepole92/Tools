@@ -137,6 +137,9 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .wbody{min-width:0;display:grid;gap:.1rem}
 .wtitle{font-weight:700;overflow-wrap:anywhere}
 .wnote{color:var(--muted);font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.wnote.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.more{justify-self:start;background:none;border:0;padding:.15rem 0;color:var(--linkc);font-size:.9rem;font-weight:700;min-height:32px}
+.more:hover{text-decoration:underline}
 .wlink{color:var(--linkc);text-decoration:none;display:flex;gap:.4rem;align-items:baseline;min-width:0}
 .wlink svg{width:15px;height:15px;flex:none;align-self:center}
 .wlink .h{font-weight:700;white-space:nowrap}
@@ -313,6 +316,7 @@ function render(){
   Object.keys(drafts).forEach(function(id){var i=$(id);if(i)i.value=drafts[id];});
   if(keep){var i=$(keep.id);if(i){i.focus();try{i.setSelectionRange(keep.s,keep.e);}catch(_){}}}
   Object.keys(stores).forEach(function(k){stores[k].fresh={};});
+  noteToggles();
 }
 
 /* Hauptmenü */
@@ -469,7 +473,7 @@ function wishItem(R,w){
   var lnk=w.link?el("a",{cls:"wlink",href:w.link,target:"_blank",rel:"noopener noreferrer nofollow"},[el("span",{icon:"link","aria-hidden":"true"}),
       el("span",{cls:"h",text:host(w.link)}),pathOf(w.link)?el("span",{cls:"pth",text:pathOf(w.link)}):null]):null;
   var label=w.title||host(w.link);
-  var bodyEl=el("div",{cls:"wbody"},[w.title?el("span",{cls:"wtitle",text:w.title}):null,lnk,w.note?el("span",{cls:"wnote",text:w.note}):null]);
+  var bodyEl=el("div",{cls:"wbody"},[w.title?el("span",{cls:"wtitle",text:w.title}):null,lnk,w.note?el("span",{cls:"wnote"+(openNotes[w.id]?"":" clamp"),"data-note":w.id,text:w.note}):null]);
   return el("li",{cls:"wish"+(R.fresh[w.id]?" fresh":"")},[el("span",{cls:"orn","aria-hidden":"true"}),bodyEl,
     el("div",{cls:"acts",style:"display:flex"},[
       el("button",{cls:"ic",type:"button",icon:"edit","aria-label":"Bearbeiten: "+label,on:{click:function(){ui.form={p:w.p,w:w.id};ui.confirm=null;render();focusLater("fWish_"+w.id);}}}),
@@ -490,6 +494,20 @@ function wishForm(R,p,w,mine){
     el("textarea",{id:"fNote_"+k,"data-draft":1,maxlength:500,rows:1,placeholder:"Kommentar","aria-label":"Kommentar"},[w?w.note:""]),
     (w||!mine)?el("div",{cls:"inline"},[el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.form=null;render();}}},["Abbrechen"])]):null]);
 }
+
+/* Kommentare nach 3 Zeilen einklappen */
+var openNotes={};
+function noteToggles(){
+  document.querySelectorAll("[data-note]").forEach(function(n){
+    var id=n.getAttribute("data-note"),open=!!openNotes[id];
+    if(n.nextSibling&&n.nextSibling.className==="more")n.parentNode.removeChild(n.nextSibling);
+    if(!open&&n.scrollHeight<=n.clientHeight+1)return;
+    var b=el("button",{cls:"more",type:"button","aria-expanded":String(open),text:open?"weniger":"mehr anzeigen",
+      on:{click:function(){if(open)delete openNotes[id];else openNotes[id]=1;render();}}});
+    n.parentNode.insertBefore(b,n.nextSibling);
+  });
+}
+window.addEventListener("resize",function(){clearTimeout(noteToggles.t);noteToggles.t=setTimeout(noteToggles,150);});
 
 /* ---------- Schnee ---------- */
 (function(){
