@@ -4,7 +4,7 @@ Kleine Web-Tools, jeweils in einem eigenen Ordner. Reine statische Seiten ohne B
 
 ## Familien-Wichteln (`wichteln/`)
 
-Gemeinsamer Wunschzettel für die Familie: https://elitepole92.github.io/tools/wichteln/
+Gemeinsamer Wunschzettel für die Familie: https://elitepole92.github.io/Tools/wichteln/
 
 - Ohne Anmeldung: Name antippen oder neu eintragen, dann Wünsche hinzufügen (Titel, Preis ca., Link, Hinweise, Top-Wunsch).
 - Alle sehen und bearbeiten alles; Löschen und Entfernen fragen vorher nach. Das Budget steht oben im Kopf.
