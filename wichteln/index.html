@@ -122,8 +122,13 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .card.mine{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .card header{background:var(--red);color:var(--onred);display:flex;align-items:center;gap:.6rem;padding:.65rem 1rem}
 .card header::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 3px var(--gold);flex:none}
-.card h2{font-family:var(--display);font-size:1.9rem;line-height:1;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
-.card .count{font-size:.9rem;opacity:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card h2{margin:0;flex:1;min-width:0}
+.namebtn{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:.1rem .6rem;padding:.2rem 0;min-height:40px}
+.namebtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.namebtn .nm{font-family:var(--display);font-size:1.9rem;line-height:1;overflow-wrap:anywhere;min-width:0}
+.card .count{font-family:var(--body);font-size:.88rem;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+.namebtn .chev{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.8;align-self:center;margin-left:auto;transition:transform .2s}
+.card.open .namebtn .chev{transform:rotate(-135deg) translate(-2px,-2px)}
 .hdbtn,.ic{background:none;border:0;min-width:36px;min-height:36px;border-radius:8px;display:grid;place-items:center}
 .hdbtn{color:var(--onred);opacity:.85}
 .hdbtn:hover{opacity:1;background:rgb(255 255 255 / .15)}
@@ -147,13 +152,6 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .wlink .pth{color:var(--muted);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .wlink:hover .h{text-decoration:underline}
 .empty{padding:.8rem 1rem;color:var(--muted)}
-.toggle{display:flex;align-items:center;gap:.6rem;width:100%;background:var(--paper);border:0;border-bottom:1px solid var(--line);padding:.7rem 1rem;min-height:48px;text-align:left}
-.toggle[aria-expanded="false"]{border-bottom:0}
-.toggle:hover{background:var(--soft)}
-.toggle .chev{width:9px;height:9px;border-right:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s;flex:none}
-.toggle[aria-expanded="true"] .chev{transform:rotate(45deg) translate(-2px,-2px)}
-.toggle .tc{font-weight:700;flex:1}
-.toggle .th{color:var(--muted);font-size:.9rem}
 .foot{padding:.75rem;border-top:1px dashed var(--line);display:grid;gap:.5rem;background:var(--soft)}
 .addbtn{width:100%;border:1.5px dashed var(--line);background:var(--paper);border-radius:10px;min-height:44px;color:var(--ink);font-weight:700}
 .addbtn:hover{border-color:var(--red);color:var(--red)}
@@ -451,8 +449,12 @@ function wishesOf(S,pid){return Object.keys(S.wishes).filter(function(k){var w=S
 
 function card(R,p,mine){
   var W=wishesOf(R.S,p.id);
-  var fp=focusPid(),c=el("article",{"data-pid":p.id,cls:"card"+(mine?" mine":"")+(fp&&fp!==p.id?" dim":""),"aria-label":"Wunschzettel von "+p.name},[
-    el("header",{},[el("h2",{text:p.name}),
+  var open=(ui.form&&ui.form.p===p.id)||!!openCards[p.id];
+  var cnt=W.length?W.length+(W.length===1?" Wunsch":" Wünsche"):"noch keine Wünsche";
+  var fp=focusPid(),c=el("article",{"data-pid":p.id,cls:"card"+(mine?" mine":"")+(fp&&fp!==p.id?" dim":"")+(open?" open":""),"aria-label":"Wunschzettel von "+p.name},[
+    el("header",{},[el("h2",{},[el("button",{cls:"namebtn",type:"button","aria-expanded":String(open),
+      on:{click:function(){anchorPid=p.id;var o=!open;openCards={};if(o)openCards[p.id]=true;if(ui.form&&(!o||ui.form.p!==p.id))ui.form=null;ui.confirm=null;render();}}},
+      [el("span",{cls:"nm",text:p.name}),el("span",{cls:"count",text:cnt}),el("span",{cls:"chev","aria-hidden":"true"})])]),
       el("button",{cls:"hdbtn",type:"button",icon:"more","aria-label":"Optionen für "+p.name,"aria-expanded":String(ui.menu===p.id),
         on:{click:function(){ui.menu=ui.menu===p.id?null:p.id;ui.confirm=null;ui.renaming=null;render();}}})])]);
   if(ui.menu===p.id){
@@ -474,11 +476,6 @@ function card(R,p,mine){
         el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.confirm={person:p.id};render();}}},["Entfernen"])]));
     }
   }
-  var open=(ui.form&&ui.form.p===p.id)||!!openCards[p.id];
-  var cnt=W.length?W.length+(W.length===1?" Wunsch":" Wünsche"):"Noch keine Wünsche";
-  c.appendChild(el("button",{cls:"toggle",type:"button","aria-expanded":String(open),
-    on:{click:function(){anchorPid=p.id;var o=!open;openCards={};if(o)openCards[p.id]=true;if(ui.form&&(!o||ui.form.p!==p.id))ui.form=null;ui.confirm=null;render();}}},
-    [el("span",{cls:"chev","aria-hidden":"true"}),el("span",{cls:"tc",text:cnt}),el("span",{cls:"th",text:open?"ausblenden":"anzeigen"})]));
   if(!open)return c;
   if(W.length){var ul=el("ul",{cls:"wishes"});W.forEach(function(w){
       if(ui.form&&ui.form.w===w.id){ul.appendChild(el("li",{cls:"wish",style:"display:block"},[wishForm(R,p,w,mine)]));return;}
