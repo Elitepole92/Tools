@@ -428,12 +428,12 @@ function renderRound(rid){
   if(P.length){var g=el("div",{cls:"grid"});P.forEach(function(p){g.appendChild(card(R,p,false));});m.appendChild(g);}
   else if(!R.loaded)m.appendChild(el("p",{cls:"welcome",text:"Lädt …"}));
   /* Person hinzufügen */
-  function openFor(id){openCards={};openCards[id]=true;anchorPid="";ui.form={p:id,w:null};}
+  function openFor(id){openCards={};openCards[id]=true;anchorPid=id;ui.form=null;}
   if(ui.adding){
     m.appendChild(el("form",{cls:"inline",on:{submit:function(e){e.preventDefault();var nm=cut($("newName").value,40);if(!nm)return;
       var dup=P.filter(function(p){return p.name.toLowerCase()===nm.toLowerCase();})[0];ui.adding=false;
-      if(dup){openFor(dup.id);render();focusLater("fWish_"+dup.id);return;}
-      var id=gid();openFor(id);R.change(function(S){S.people[id]={name:nm,t:now(),del:false};});focusLater("fWish_"+id);}}},[
+      if(dup){openFor(dup.id);render();return;}
+      var id=gid();openFor(id);R.change(function(S){S.people[id]={name:nm,t:now(),del:false};});}}},[
       el("input",{type:"text",id:"newName","data-draft":1,placeholder:"Name",maxlength:40,autocomplete:"given-name","aria-label":"Name",required:true}),
       el("button",{cls:"btn",type:"submit"},["OK"]),
       el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.adding=false;render();}}},["Abbrechen"])]));
@@ -510,9 +510,9 @@ function wishForm(R,p,w,mine){
     var id=w?w.id:gid(),t=now();
     var o={p:p.id,title:pw.title,link:pw.link,note:cut($("fNote_"+k).value,500),c:w?w.c:t,t:t,del:false};
     wi.value="";$("fNote_"+k).value="";
-    ui.form=w?null:{p:p.id,w:null};
+    ui.form=null;anchorPid=p.id;openCards={};openCards[p.id]=true;
     R.change(function(S){S.wishes[id]=o;});
-    if(!w)focusLater("fWish_"+k);}}},[
+    if(document.activeElement)document.activeElement.blur();}}},[
     el("input",{type:"text",id:"fWish_"+k,"data-draft":1,maxlength:700,autocapitalize:"sentences",placeholder:"Wunsch oder Link","aria-label":"Wunsch oder Link",value:w?wishText(w):"",enterkeyhint:"done"}),
     el("textarea",{id:"fNote_"+k,"data-draft":1,maxlength:500,rows:1,placeholder:"Kommentar","aria-label":"Kommentar"},[w?w.note:""]),
     el("button",{cls:"save",type:"submit",icon:"check","aria-label":"Speichern",title:"Speichern"})]);
