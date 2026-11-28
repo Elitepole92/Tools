@@ -297,7 +297,7 @@ function setSt(s,txt){st=s;$("dot").className="dot "+s;$("stTxt").textContent=tx
 function routeId(){var h=location.hash.replace(/^#/,"");return RID.test(h)?h:"";}
 function cur(){var r=routeId();return r?store(r,ROUND):idx;}
 var ui={};
-function resetUi(){ui={form:null,confirm:null,adding:false,budget:false,renaming:null,menu:null,newRound:false};}
+function resetUi(){openCards={};ui={form:null,confirm:null,adding:false,budget:false,renaming:null,menu:null,newRound:false};}
 resetUi();
 window.addEventListener("hashchange",function(){resetUi();lastKey="";render();window.scrollTo(0,0);cur().sync();if(routeId())idx.sync();});
 setInterval(function(){if(document.visibilityState!=="visible")return;cur().sync();Object.keys(stores).forEach(function(k){if(stores[k].dirty&&stores[k]!==cur())stores[k].sync();});},12000);
@@ -382,8 +382,7 @@ function renderMenu(){
 
 /* Runde */
 function renderRound(rid){
-  var R=store(rid,ROUND),S=R.S,me=lsGet("me:"+rid,"");
-  if(R.loaded&&me&&(!S.people[me]||S.people[me].del)){me="";lsSet("me:"+rid,"");}
+  var R=store(rid,ROUND),S=R.S;
   var name=roundName(rid);document.title=name;
   var h=$("head");h.textContent="";
   h.appendChild(el("a",{cls:"back",href:"#"},[el("span",{icon:"back","aria-hidden":"true"}),"Alle Runden"]));
@@ -405,27 +404,23 @@ function renderRound(rid){
   }
 
   var m=$("main");m.textContent="";
-  /* Ich bin */
-  var who=el("section",{cls:"who","aria-label":"Wer bist du?"});m.appendChild(who);
-  if(P.length)who.appendChild(el("span",{cls:"lbl",text:"Ich bin"}));
-  P.forEach(function(p){who.appendChild(el("button",{cls:"chip",type:"button","aria-pressed":String(p.id===me),
-    on:{click:function(){lsSet("me:"+rid,me===p.id?"":p.id);ui.form=null;ui.menu=null;render();}}},[p.name]));});
+  /* Zettel */
+  if(P.length){var g=el("div",{cls:"grid"});P.forEach(function(p){g.appendChild(card(R,p,false));});m.appendChild(g);}
+  else if(!R.loaded)m.appendChild(el("p",{cls:"welcome",text:"Lädt …"}));
+  /* Person hinzufügen */
+  function openFor(id){openCards[id]=true;ui.form={p:id,w:null};}
   if(ui.adding){
-    who.appendChild(el("form",{cls:"inline",on:{submit:function(e){e.preventDefault();var nm=cut($("newName").value,40);if(!nm)return;
+    m.appendChild(el("form",{cls:"inline",on:{submit:function(e){e.preventDefault();var nm=cut($("newName").value,40);if(!nm)return;
       var dup=P.filter(function(p){return p.name.toLowerCase()===nm.toLowerCase();})[0];ui.adding=false;
-      if(dup){lsSet("me:"+rid,dup.id);render();return;}
-      var id=gid();lsSet("me:"+rid,id);R.change(function(S){S.people[id]={name:nm,t:now(),del:false};});focusLater("fWish_"+id);}}},[
-      el("input",{type:"text",id:"newName","data-draft":1,placeholder:"Dein Name",maxlength:40,autocomplete:"given-name","aria-label":"Dein Name",required:true}),
+      if(dup){openFor(dup.id);render();focusLater("fWish_"+dup.id);return;}
+      var id=gid();openFor(id);R.change(function(S){S.people[id]={name:nm,t:now(),del:false};});focusLater("fWish_"+id);}}},[
+      el("input",{type:"text",id:"newName","data-draft":1,placeholder:"Name",maxlength:40,autocomplete:"given-name","aria-label":"Name",required:true}),
       el("button",{cls:"btn",type:"submit"},["OK"]),
       el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.adding=false;render();}}},["Abbrechen"])]));
     focusLater("newName");
   } else {
-    who.appendChild(el("button",{cls:"chip add",type:"button",on:{click:function(){ui.adding=true;render();}}},[P.length?"+ Neu":"+ Meinen Namen eintragen"]));
+    m.appendChild(el("button",{cls:"newbtn",type:"button",on:{click:function(){ui.adding=true;render();}}},["+ Name eintragen"]));
   }
-  /* Zettel */
-  if(!P.length){m.appendChild(el("p",{cls:"welcome",text:R.loaded?"Noch keine Wunschzettel.":"Lädt …"}));return;}
-  if(me)P.sort(function(a,b){return (b.id===me)-(a.id===me);});
-  var g=el("div",{cls:"grid"});P.forEach(function(p){g.appendChild(card(R,p,p.id===me));});m.appendChild(g);
 }
 function people(S){return Object.keys(S.people).filter(function(k){return !S.people[k].del&&S.people[k].name;})
   .map(function(k){return {id:k,name:S.people[k].name};}).sort(function(a,b){return a.name.localeCompare(b.name,"de");});}
@@ -457,7 +452,7 @@ function card(R,p,mine){
         el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.confirm={person:p.id};render();}}},["Entfernen"])]));
     }
   }
-  var open=(ui.form&&ui.form.p===p.id)||(p.id in openCards?openCards[p.id]:mine);
+  var open=(ui.form&&ui.form.p===p.id)||!!openCards[p.id];
   var cnt=W.length?W.length+(W.length===1?" Wunsch":" Wünsche"):"Noch keine Wünsche";
   c.appendChild(el("button",{cls:"toggle",type:"button","aria-expanded":String(open),
     on:{click:function(){openCards[p.id]=!open;if(open&&ui.form&&ui.form.p===p.id)ui.form=null;render();}}},
