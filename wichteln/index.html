@@ -145,6 +145,13 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .wlink .pth{color:var(--muted);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .wlink:hover .h{text-decoration:underline}
 .empty{padding:.8rem 1rem;color:var(--muted)}
+.toggle{display:flex;align-items:center;gap:.6rem;width:100%;background:var(--paper);border:0;border-bottom:1px solid var(--line);padding:.7rem 1rem;min-height:48px;text-align:left}
+.toggle[aria-expanded="false"]{border-bottom:0}
+.toggle:hover{background:var(--soft)}
+.toggle .chev{width:9px;height:9px;border-right:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s;flex:none}
+.toggle[aria-expanded="true"] .chev{transform:rotate(45deg) translate(-2px,-2px)}
+.toggle .tc{font-weight:700;flex:1}
+.toggle .th{color:var(--muted);font-size:.9rem}
 .foot{padding:.75rem;border-top:1px dashed var(--line);display:grid;gap:.5rem;background:var(--soft)}
 .addbtn{width:100%;border:1.5px dashed var(--line);background:var(--paper);border-radius:10px;min-height:44px;color:var(--ink);font-weight:700}
 .addbtn:hover{border-color:var(--red);color:var(--red)}
@@ -428,7 +435,7 @@ function wishesOf(S,pid){return Object.keys(S.wishes).filter(function(k){var w=S
 function card(R,p,mine){
   var W=wishesOf(R.S,p.id);
   var c=el("article",{cls:"card"+(mine?" mine":""),"aria-label":"Wunschzettel von "+p.name},[
-    el("header",{},[el("h2",{text:p.name}),el("span",{cls:"count",text:String(W.length)}),
+    el("header",{},[el("h2",{text:p.name}),
       el("button",{cls:"hdbtn",type:"button",icon:"more","aria-label":"Optionen für "+p.name,"aria-expanded":String(ui.menu===p.id),
         on:{click:function(){ui.menu=ui.menu===p.id?null:p.id;ui.confirm=null;ui.renaming=null;render();}}})])]);
   if(ui.menu===p.id){
@@ -450,10 +457,15 @@ function card(R,p,mine){
         el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.confirm={person:p.id};render();}}},["Entfernen"])]));
     }
   }
+  var open=(ui.form&&ui.form.p===p.id)||(p.id in openCards?openCards[p.id]:mine);
+  var cnt=W.length?W.length+(W.length===1?" Wunsch":" Wünsche"):"Noch keine Wünsche";
+  c.appendChild(el("button",{cls:"toggle",type:"button","aria-expanded":String(open),
+    on:{click:function(){openCards[p.id]=!open;if(open&&ui.form&&ui.form.p===p.id)ui.form=null;render();}}},
+    [el("span",{cls:"chev","aria-hidden":"true"}),el("span",{cls:"tc",text:cnt}),el("span",{cls:"th",text:open?"ausblenden":"anzeigen"})]));
+  if(!open)return c;
   if(W.length){var ul=el("ul",{cls:"wishes"});W.forEach(function(w){
       if(ui.form&&ui.form.w===w.id){ul.appendChild(el("li",{cls:"wish",style:"display:block"},[wishForm(R,p,w,mine)]));return;}
       ul.appendChild(wishItem(R,w));});c.appendChild(ul);}
-  else c.appendChild(el("p",{cls:"empty",text:"Noch keine Wünsche."}));
   var editingHere=ui.form&&ui.form.p===p.id&&ui.form.w;
   if(!editingHere){
     var foot=el("div",{cls:"foot"});
@@ -494,6 +506,7 @@ function wishForm(R,p,w,mine){
     (w||!mine)?el("div",{cls:"inline"},[el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.form=null;render();}}},["Abbrechen"])]):null]);
 }
 
+var openCards={};
 /* Kommentare nach 3 Zeilen einklappen */
 var openNotes={};
 function noteToggles(){
