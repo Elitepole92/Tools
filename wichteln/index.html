@@ -210,6 +210,7 @@ function cut(s,n){return String(s==null?"":s).trim().slice(0,n);}
 function safeUrl(u){u=cut(u,600);if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u;try{var x=new URL(u);return (x.protocol==="https:"||x.protocol==="http:")&&/\.[a-z]{2,}$/i.test(x.hostname)?x.href:"";}catch(_){return "";}}
 function host(u){try{return new URL(u).hostname.replace(/^www\./,"");}catch(_){return "Link";}}
 function pathOf(u){try{var x=new URL(u);var p=decodeURIComponent(x.pathname).replace(/\/+$/,"");return p&&p!=="/"?p:"";}catch(_){return "";}}
+function euro(v){v=String(v||"").trim().replace(/\s*(€|eur|euro)\s*$/i,"").trim();return v?v+" €":"";}
 function day(t){return new Date(t).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});}
 /* Freitext oder Link: eine URL im Text wird zum Link, der Rest bleibt Text. */
 var URLRE=/(https?:\/\/[^\s]+|www\.[^\s]+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(de|com|at|ch|net|org|eu|shop|co\.uk|io)(\/[^\s]*)?)/i;
@@ -393,15 +394,15 @@ function renderRound(rid){
   f.appendChild(el("span",{cls:"fact"},[el("b",{text:String(P.length)}),"Wichtel"]));
   f.appendChild(el("span",{cls:"fact"},[el("b",{text:String(n)}),n===1?"Wunsch":"Wünsche"]));
   if(ui.budget){
-    f.appendChild(el("form",{cls:"budgetForm",on:{submit:function(e){e.preventDefault();var v=cut($("budgetIn").value,60);
+    f.appendChild(el("form",{cls:"budgetForm",on:{submit:function(e){e.preventDefault();var v=euro(cut($("budgetIn").value,56));
       ui.budget=false;R.change(function(S){S.budget={v:v,t:now()};});}}},[
-      el("input",{type:"text",id:"budgetIn","data-draft":1,"aria-label":"Budget",placeholder:"z. B. 25 €",maxlength:60,value:S.budget.v}),
+      el("input",{type:"text",id:"budgetIn","data-draft":1,"aria-label":"Budget",placeholder:"z. B. 25",inputmode:"decimal",maxlength:56,value:S.budget.v.replace(/\s*€$/,"")}),
       el("button",{cls:"fact",type:"submit"},["OK"]),
       el("button",{cls:"fact",type:"button",on:{click:function(){ui.budget=false;render();}}},["Abbrechen"])]));
     focusLater("budgetIn");
   } else {
     f.appendChild(el("button",{cls:"fact",type:"button","aria-label":"Budget ändern",on:{click:function(){ui.budget=true;render();}}},
-      S.budget.v?["Budget",el("b",{text:S.budget.v})]:["Budget festlegen"]));
+      S.budget.v?["Budget",el("b",{text:euro(S.budget.v)})]:["Budget festlegen"]));
   }
 
   var m=$("main");m.textContent="";
