@@ -347,7 +347,7 @@ function renderMenu(){
         el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.newRound=false;render();}}},["Abbrechen"])])]));
     focusLater("roundName");
   } else {
-    m.appendChild(el("button",{cls:"newbtn"+(ui.form?" dim":""),type:"button",on:{click:function(){ui.newRound=true;render();}}},["+ Neue Runde starten"]));
+    m.appendChild(el("button",{cls:"newbtn",type:"button",on:{click:function(){ui.newRound=true;render();}}},["+ Neue Runde starten"]));
   }
   var last=lsGet("last","");
   var ul=el("ul",{cls:"rounds","aria-label":"Runden"});
@@ -423,7 +423,7 @@ function renderRound(rid){
       el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.adding=false;render();}}},["Abbrechen"])]));
     focusLater("newName");
   } else {
-    m.appendChild(el("button",{cls:"newbtn",type:"button",on:{click:function(){ui.adding=true;render();}}},["+ Neu"]));
+    m.appendChild(el("button",{cls:"newbtn"+(ui.form?" dim":""),type:"button",on:{click:function(){ui.adding=true;render();}}},["+ Neu"]));
   }
 }
 function people(S){return Object.keys(S.people).filter(function(k){return !S.people[k].del&&S.people[k].name;})
