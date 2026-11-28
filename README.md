@@ -11,3 +11,14 @@ Gemeinsame Wunschzettel für mehrere Familien: https://elitepole92.github.io/Too
 - Lässt sich als App auf den Home-Bildschirm legen (`icon-*.png`, `manifest.webmanifest`).
 - Speicher: Firestore im Projekt `posmaster-1fb94`, per REST ohne Schlüssel. Index der Runden in `sync/vrzsr9en5wk2`, jede Runde in `sync/<runden-id>` (erste Runde: `hvfygadkm8jt`). Abgleich alle 12 s; Änderungen werden pro Eintrag zusammengeführt (neuester gewinnt).
 - Wer den Link kennt, kann schreiben. Nicht öffentlich teilen.
+- Gemeinsamer Code für Speicher und Abgleich: `wichteln/shared.js`.
+
+### Wichtel-Admin (`wichteln/admin.html`)
+
+https://elitepole92.github.io/Tools/wichteln/admin.html
+
+- Beim ersten Öffnen einen Admin-Bereich anlegen; der Admin-Code (12 Zeichen) öffnet ihn auf anderen Geräten. Gespeichert in `sync/<admin-code>`.
+- Wichtelgruppen mit Teilnehmern (Name, E-Mail, Partner).
+- Auslosung: jeder bekommt eine andere Person. Optional ziehen sich Partner nicht gegenseitig, und niemand zieht dieselbe Person wie bei der letzten Auslosung der Gruppe.
+- Bestätigen legt im Wunschzettel eine neue Runde mit allen Namen (und Budget) an.
+- Benachrichtigung per E-Mail über EmailJS (Service-ID, Template-ID und Public Key werden nur im Browser gespeichert, Vorlage mit `{{to_email}}`, `{{subject}}`, `{{message}}`), oder einzeln über das Mail-Programm.

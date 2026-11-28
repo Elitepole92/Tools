@@ -180,116 +180,17 @@ form.wishform input,form.wishform textarea{grid-column:1}
 <main class="gut" id="main"></main>
 <div class="status hide" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="stTxt"></span></div>
 
+<script src="shared.js"></script>
 <script>
 (function(){
 "use strict";
-/* Speicher: Firestore-Dokumente im Projekt posmaster-1fb94, per REST, ohne Schlüssel.
-   Ein Index-Dokument listet die Runden; jede Runde ist ein eigenes Dokument. */
-var BASE="https://firestore.googleapis.com/v1/projects/posmaster-1fb94/databases/(default)/documents/sync/";
-var INDEX_ID="vrzsr9en5wk2";
-var FIRST_ROUND={id:"hvfygadkm8jt",name:"Familien-Wichteln 2026",c:1795773600000};
-var LS="wichteln26:";
-var ALPH="abcdefghjkmnpqrstuvwxyz23456789";
-var RID=/^[a-z0-9]{12}$/, KID=/^[a-z0-9]{10}$/;
-var ICON={
-  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-  del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
-  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
-  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
-  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
-  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
-  gift:'<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#0b2a1f"/><rect x="9" y="17" width="22" height="16" rx="2" fill="#d8324f"/><rect x="7" y="13" width="26" height="6" rx="2" fill="#e8445f"/><rect x="18" y="13" width="4" height="20" fill="#f2c94c"/><path d="M20 13c-3-6-9-6-7-2 1 2 7 2 7 2zm0 0c3-6 9-6 7-2-1 2-7 2-7 2z" fill="#f2c94c"/></svg>'
-};
-function gid(n){var a=new Uint32Array(n||10);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return ALPH[x%ALPH.length];}).join("");}
-function now(){return Date.now();}
-function lsGet(k,d){try{var v=localStorage.getItem(LS+k);return v==null?d:v;}catch(_){return d;}}
-function lsSet(k,v){try{localStorage.setItem(LS+k,v);}catch(_){}}
-function $(id){return document.getElementById(id);}
-function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){var v=attrs[k];if(v==null||v===false)continue;
-  if(k==="text")e.textContent=v;else if(k==="on")for(var ev in v)e.addEventListener(ev,v[ev]);else if(k==="cls")e.className=v;else if(k==="icon")e.innerHTML=ICON[v];else e.setAttribute(k,v===true?"":v);}
-  (kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c);});return e;}
-function cut(s,n){return String(s==null?"":s).trim().slice(0,n);}
-function safeUrl(u){u=cut(u,600);if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u;try{var x=new URL(u);return (x.protocol==="https:"||x.protocol==="http:")&&/\.[a-z]{2,}$/i.test(x.hostname)?x.href:"";}catch(_){return "";}}
-function host(u){try{return new URL(u).hostname.replace(/^www\./,"");}catch(_){return "Link";}}
-function pathOf(u){try{var x=new URL(u);var p=decodeURIComponent(x.pathname).replace(/\/+$/,"");return p&&p!=="/"?p:"";}catch(_){return "";}}
-function euro(v){v=String(v||"").trim().replace(/\s*(€|eur|euro)\s*$/i,"").trim();return v?v+" €":"";}
-function day(t){return new Date(t).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});}
-/* Freitext oder Link: eine URL im Text wird zum Link, der Rest bleibt Text. */
-var URLRE=/(https?:\/\/[^\s]+|www\.[^\s]+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(de|com|at|ch|net|org|eu|shop|co\.uk|io)(\/[^\s]*)?)/i;
-function parseWish(v){v=cut(v,700);var m=v.match(URLRE);if(!m)return {title:cut(v,140),link:""};
-  var link=safeUrl(m[0].replace(/[),.;!?]+$/,""));if(!link)return {title:cut(v,140),link:""};
-  var rest=cut(v.replace(m[0],"").replace(/\s{2,}/g," ").replace(/^[\s:–-]+|[\s:–-]+$/g,""),140);
-  return {title:rest,link:link};}
-function wishText(w){return [w.title,w.link].filter(Boolean).join(" ");}
-
-/* ---------- Gemeinsame Ablage mit Zusammenführen pro Eintrag ---------- */
-function mergeMap(a,b){var m={};[a,b].forEach(function(X){Object.keys(X).forEach(function(k){var o=m[k];if(!o||X[k].t>o.t)m[k]=X[k];});});
-  var old=now()-60*864e5;Object.keys(m).forEach(function(k){if(m[k].del&&m[k].t<old)delete m[k];});return m;}
-function canonOf(S,keys){return JSON.stringify(keys.map(function(k){var M=S[k];if(M&&typeof M.t==="number"&&!M.__map)return M.t;
-  return Object.keys(M).sort().map(function(i){return [i,M[i].t];});}));}
-
-var ROUND={
-  empty:function(){return {budget:{v:"",t:0},people:{},wishes:{}};},
-  clean:function(j){var S=ROUND.empty();if(!j||typeof j!=="object")return S;
-    if(j.budget&&typeof j.budget.t==="number")S.budget={v:cut(j.budget.v,60),t:j.budget.t};
-    var P=j.people||{},W=j.wishes||{};
-    Object.keys(P).forEach(function(k){var p=P[k];if(!KID.test(k)||!p||typeof p.t!=="number")return;S.people[k]={name:cut(p.name,40),t:p.t,del:!!p.del};});
-    Object.keys(W).forEach(function(k){var w=W[k];if(!KID.test(k)||!w||typeof w.t!=="number")return;
-      var note=cut(w.note,500);if(w.price&&note.indexOf(String(w.price))<0)note=cut((note?note+"\n":"")+"ca. "+cut(w.price,30),500);
-      S.wishes[k]={p:cut(w.p,10),title:cut(w.title,140),link:safeUrl(w.link),note:note,c:+w.c||w.t,t:w.t,del:!!w.del};});
-    return S;},
-  merge:function(A,B){return {budget:A.budget.t>=B.budget.t?A.budget:B.budget,people:mergeMap(A.people,B.people),wishes:mergeMap(A.wishes,B.wishes)};},
-  canon:function(S){return JSON.stringify([S.budget.t,canonOf(S,["people","wishes"])]);},
-  body:function(S){return JSON.stringify({v:3,budget:S.budget,people:S.people,wishes:S.wishes});}
-};
-var INDEX={
-  empty:function(){return {rounds:{}};},
-  clean:function(j){var S=INDEX.empty();var R=(j&&j.rounds)||{};
-    Object.keys(R).forEach(function(k){var r=R[k];if(!RID.test(k)||!r||typeof r.t!=="number")return;S.rounds[k]={name:cut(r.name,60),c:+r.c||r.t,t:r.t,del:!!r.del};});
-    return S;},
-  merge:function(A,B){return {rounds:mergeMap(A.rounds,B.rounds)};},
-  canon:function(S){return canonOf(S,["rounds"]);},
-  body:function(S){return JSON.stringify({v:1,rounds:S.rounds});}
-};
-
+/* Speicher und Hilfsfunktionen kommen aus shared.js */
+var W=window.Wichteln;
+var INDEX_ID=W.INDEX_ID,FIRST_ROUND=W.FIRST_ROUND,RID=W.RID,ROUND=W.ROUND,INDEX=W.INDEX;
+var gid=W.gid,now=W.now,lsGet=W.lsGet,lsSet=W.lsSet,$=W.$,el=W.el,cut=W.cut,host=W.host,pathOf=W.pathOf,euro=W.euro,day=W.day,parseWish=W.parseWish,wishText=W.wishText;
 var stores={};
-function Store(id,kind){
-  var s={id:id,kind:kind,loaded:false,busy:false,again:false,dirty:lsGet("dirty:"+id,"")==="1",fresh:{},
-    S:(function(){try{return kind.clean(JSON.parse(lsGet("cache:"+id,"null")));}catch(_){return kind.empty();}})()};
-  s.change=function(fn){fn(s.S);s.dirty=true;lsSet("dirty:"+id,"1");lsSet("cache:"+id,JSON.stringify(s.S));render();s.sync();};
-  s.sync=function(){
-    if(s.busy){s.again=true;return;}
-    if(navigator.onLine===false){if(s===cur())setSt("offline",s.dirty?"Offline · wird später gespeichert":"Offline");return;}
-    s.busy=true;var wasDirty=s.dirty;if(wasDirty&&s===cur())setSt("sync","Speichert …");
-    var tries=0,url=BASE+id;
-    (function attempt(){
-      fetch(url,{cache:"no-store"}).then(function(r){
-        if(r.status===404)return {exists:false,S:kind.empty()};
-        if(!r.ok)throw new Error("GET "+r.status);
-        return r.json().then(function(d){var j=null;try{j=JSON.parse(d.fields.data.stringValue);}catch(_){}return {exists:true,updateTime:d.updateTime,S:kind.clean(j)};});
-      }).then(function(R){
-        var before=kind.canon(s.S),M=kind.merge(s.S,R.S);
-        if(M.wishes&&s.loaded)Object.keys(M.wishes).forEach(function(k){if(!M.wishes[k].del&&(!s.S.wishes[k]||s.S.wishes[k].t<M.wishes[k].t))s.fresh[k]=1;});
-        s.S=M;lsSet("cache:"+id,JSON.stringify(M));
-        if(kind.canon(M)!==before||!s.loaded){s.loaded=true;render();}
-        if(R.exists&&kind.canon(M)===kind.canon(R.S)){s.dirty=false;lsSet("dirty:"+id,"");return;}
-        if(!R.exists&&!s.dirty)return;
-        var pre=R.exists?"?currentDocument.updateTime="+encodeURIComponent(R.updateTime):"?currentDocument.exists=false";
-        return fetch(url+pre,{method:"PATCH",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({fields:{data:{stringValue:kind.body(M)},updated:{integerValue:String(now())}}})}).then(function(r){
-          if((r.status===400||r.status===409||r.status===412)&&tries<4){tries++;return new Promise(function(ok){setTimeout(ok,200+Math.random()*500);}).then(attempt);}
-          if(!r.ok)throw new Error("PATCH "+r.status);
-          s.dirty=false;lsSet("dirty:"+id,"");
-        });
-      }).then(function(){s.busy=false;if(s===cur()&&(wasDirty||st!=="ok"))setSt("ok","Gespeichert");if(s.again){s.again=false;s.sync();}},
-      function(e){s.busy=false;if(window.console)console.warn(e);
-        if(s===cur())setSt(navigator.onLine===false?"offline":"error",s.dirty?"Nicht gespeichert · neuer Versuch läuft":"Keine Verbindung · neuer Versuch läuft");
-        setTimeout(s.sync,8000);});
-    })();
-  };
-  return s;
-}
-function store(id,kind){return stores[id]||(stores[id]=Store(id,kind));}
+var HOOKS={render:function(){render();},isCur:function(s){return s===cur();},setSt:function(a,b){setSt(a,b);},getSt:function(){return st;}};
+function store(id,kind){return stores[id]||(stores[id]=W.Store(id,kind,HOOKS));}
 var idx=store(INDEX_ID,INDEX);
 
 /* ---------- Status ---------- */

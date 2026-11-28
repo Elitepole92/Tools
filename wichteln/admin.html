@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wichtel-Admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a231a">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: dieselbe Winternacht wie der Wunschzettel, aber als Werkzeug: Sepia-Blätter untereinander, je Abschnitt ein Blatt. */
+:root{
+  --night:#0a231a; --night-2:#12392b; --pine:#1f5a43;
+  --red:#b81d3a; --red-2:#d8324f; --red-deep:#8e1229;
+  --gold:#e2b13c; --gold-2:#f6d77a;
+  --snow:#f4f7f5;
+  --paper:#ecdcb8; --paper-2:#f4e8cc; --paper-edge:#d8c193;
+  --ink:#2e2416; --muted:#6f5c40; --line:#cdb284; --soft:#e3cfa6;
+  --ok:#2f7d4f; --warn:#9a6200;
+  --display:"Mountains of Christmas", Georgia, "Times New Roman", serif;
+  --body:"Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--night)}
+body{margin:0;min-height:100vh;color:var(--snow);font:400 1.0625rem/1.45 var(--body);padding-bottom:calc(4rem + env(safe-area-inset-bottom,0px));
+  background:radial-gradient(90% 60% at 50% -10%,var(--pine) 0%,transparent 70%),linear-gradient(var(--night-2),var(--night) 60%);background-attachment:fixed}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gut{max-width:46rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.hero{padding-top:calc(env(safe-area-inset-top,0px) + 1rem);padding-bottom:.75rem}
+header .gut{display:grid;gap:.4rem}
+.back{justify-self:start;display:inline-flex;align-items:center;gap:.3rem;color:var(--snow);text-decoration:none;font-size:.95rem;opacity:.85;border-radius:999px;padding:.3rem .7rem .3rem .4rem;min-height:36px}
+.back:hover{opacity:1;background:rgb(255 255 255 / .08)}
+.back svg{width:18px;height:18px}
+.eyebrow{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:rgb(244 247 245 / .6)}
+h1{font-family:var(--display);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.02;margin:0;color:var(--gold-2);text-shadow:0 0 18px rgb(226 177 60 / .3);overflow-wrap:anywhere}
+main.gut{display:grid;gap:1rem}
+
+.sheet{background:radial-gradient(120% 90% at 30% 10%,var(--paper-2),var(--paper) 60%,var(--paper-edge));color:var(--ink);border-radius:14px;padding:1rem;display:grid;gap:.75rem;box-shadow:0 8px 22px rgb(0 0 0 / .28);min-width:0}
+.sheet h2{font-family:var(--display);font-size:1.7rem;line-height:1.05;margin:0;color:var(--red)}
+.sheet h3{font-size:1rem;margin:0}
+.hint{color:var(--muted);font-size:.93rem;margin:0}
+.hint code{background:rgb(0 0 0 / .07);border-radius:4px;padding:0 .25rem;font-size:.9em}
+ol.hint{padding-left:1.2rem;display:grid;gap:.2rem}
+
+input[type=text],input[type=email],textarea,select{background:var(--paper-2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:.5rem .7rem;min-height:44px;width:100%;min-width:0;color-scheme:light}
+textarea{resize:vertical;min-height:7rem;line-height:1.4}
+input::placeholder,textarea::placeholder{color:#9a8462}
+label.f{display:grid;gap:.25rem;font-size:.9rem;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.row > input{flex:1 1 10rem}
+.btn{border:0;border-radius:10px;padding:.55rem 1rem;min-height:44px;font-weight:700;background:var(--red);color:#fff;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.btn:hover{background:var(--red-2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:rgb(255 255 255 / .3)}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.wide{white-space:normal;flex:1 1 100%;text-align:center}
+.btn.small{min-height:36px;padding:.3rem .7rem;font-size:.92rem}
+.btn svg{width:18px;height:18px}
+.ic{background:none;border:0;min-width:40px;min-height:40px;border-radius:8px;display:grid;place-items:center;color:#8a7552}
+.ic:hover{color:var(--ink);background:rgb(0 0 0 / .06)}
+.ic svg{width:19px;height:19px}
+.check{display:flex;gap:.6rem;align-items:flex-start;font-size:.98rem}
+.check input{width:1.3rem;height:1.3rem;margin-top:.1rem;accent-color:var(--red);flex:none}
+
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list > li + li{border-top:1px dashed var(--line)}
+.grp a{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:inherit;padding:.6rem 0;min-height:56px}
+.grp .gift{width:36px;height:36px;flex:none}
+.grp .gn{font-family:var(--display);font-size:1.6rem;line-height:1.05;color:var(--red);overflow-wrap:anywhere}
+.grp small{display:block;font-family:var(--body);color:var(--muted);font-size:.85rem}
+
+.person{display:grid;grid-template-columns:1fr auto;gap:.4rem .5rem;padding:.65rem 0;align-items:center}
+.person .pn{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.person .pm{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.person .pm.missing{color:var(--warn);font-weight:700}
+.person .pp{display:inline-flex;gap:.3rem;align-items:center;color:var(--red);font-size:.9rem;font-weight:700}
+.person .pp svg{width:14px;height:14px}
+.person .edit{grid-column:1/-1;display:grid;gap:.45rem;grid-template-columns:1fr 1fr}
+.person .edit > *{min-width:0}
+@media (max-width:520px){.person .edit{grid-template-columns:1fr}}
+
+.pairs{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.35rem 0}
+.pair .arr{color:var(--gold);font-weight:700}
+.pair .who{font-weight:700;overflow-wrap:anywhere}
+.pair .hid{letter-spacing:.2em;color:var(--muted)}
+.pair .st{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.pair .st.ok{color:var(--ok);font-weight:700}
+.draw{display:grid;gap:.6rem;padding:.75rem 0}
+.draw .dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;align-items:baseline}
+.draw .dn{font-weight:700;font-size:1.1rem}
+.draw .dd{color:var(--muted);font-size:.9rem}
+.note{background:rgb(184 29 58 / .1);border-left:4px solid var(--red);border-radius:6px;padding:.5rem .75rem;font-size:.95rem}
+.note.ok{background:rgb(47 125 79 / .12);border-color:var(--ok)}
+.confirm{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:var(--soft);border-radius:10px;padding:.5rem .7rem;font-size:.95rem}
+.code{font:700 1.2rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;background:rgb(0 0 0 / .07);border-radius:8px;padding:.4rem .6rem;user-select:all}
+details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.status{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--paper-2);color:var(--ink);border-radius:999px;padding:.4rem .85rem;font-size:.88rem;display:flex;gap:.45rem;align-items:center;box-shadow:0 6px 20px rgb(0 0 0 / .35);max-width:calc(100% - 24px);z-index:5;transition:opacity .4s}
+.status.hide{opacity:0;pointer-events:none}
+.dot{width:.55rem;height:.55rem;border-radius:50%;background:#a3998a;flex:none}
+.dot.ok{background:#2f9d5f}.dot.sync{background:#d08a00}.dot.error,.dot.offline{background:var(--red)}
+</style>
+</head>
+<body>
+<header class="hero"><div class="gut" id="head"></div></header>
+<main class="gut" id="main"></main>
+<div class="status hide" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="stTxt"></span></div>
+
+<script src="shared.js"></script>
+<script>
+(function(){
+"use strict";
+var W=window.Wichteln,$=W.$,el=W.el,cut=W.cut,gid=W.gid,now=W.now,lsGet=W.lsGet,lsSet=W.lsSet;
+
+/* ---------- Status ---------- */
+var st="",hideT=null;
+function setSt(s,txt){st=s;$("dot").className="dot "+s;$("stTxt").textContent=txt;var b=$("status");b.classList.remove("hide");
+  clearTimeout(hideT);if(s==="ok")hideT=setTimeout(function(){b.classList.add("hide");},2000);}
+var HOOKS={render:function(){render();},isCur:function(){return true;},setSt:setSt,getSt:function(){return st;}};
+
+/* ---------- Admin-Dokument ---------- */
+var code=lsGet("admin","");if(!W.RID.test(code))code="";
+var A=code?W.Store(code,W.ADMIN,HOOKS):null;
+function openAdmin(c){code=c;lsSet("admin",c);A=W.Store(c,W.ADMIN,HOOKS);location.hash="";render();A.sync();}
+setInterval(function(){if(A&&document.visibilityState==="visible")A.sync();},15000);
+document.addEventListener("visibilitychange",function(){if(A&&document.visibilityState==="visible")A.sync();});
+
+/* E-Mail-Versand über EmailJS: Zugangsdaten nur in diesem Browser. */
+function ejs(){try{return JSON.parse(lsGet("emailjs","{}"))||{};}catch(_){return {};}}
+function ejsReady(){var e=ejs();return !!(e.service&&e.template&&e.key);}
+
+var DEF_SUBJECT="Wichteln: Du beschenkst {wichtel}";
+var DEF_MESSAGE="Hallo {name},\n\nbei unserem Wichteln „{runde}“ hast du gezogen:\n\n    {wichtel}\n\nBudget: {budget}\n\nHier trägt jeder seine Wünsche ein, und du siehst, was sich {wichtel} wünscht:\n{link}\n\nFrohe Weihnachten!";
+function fill(tpl,v){return tpl.split("\n").filter(function(l){return !(l.indexOf("{budget}")>=0&&!v.budget);}).join("\n")
+  .replace(/\{(name|wichtel|runde|link|budget)\}/g,function(_,k){return v[k]||"";});}
+
+/* ---------- Daten ---------- */
+function groups(){var G=A.S.groups;return Object.keys(G).filter(function(k){return !G[k].del;}).map(function(k){return Object.assign({id:k},G[k]);}).sort(function(a,b){return b.c-a.c;});}
+function members(g){var P=A.S.people;return Object.keys(P).filter(function(k){return !P[k].del&&P[k].g===g;}).map(function(k){return Object.assign({id:k},P[k]);}).sort(function(a,b){return a.c-b.c;});}
+function draws(g){var D=A.S.draws;return Object.keys(D).filter(function(k){return !D[k].del&&D[k].g===g;}).map(function(k){return Object.assign({id:k},D[k]);}).sort(function(a,b){return b.c-a.c;});}
+function pname(id){var p=A.S.people[id];return p?p.name:"(gelöscht)";}
+function setPartner(S,a,b){
+  function unlink(x){var p=S.people[x];if(!p)return;var q=p.partner;S.people[x]=Object.assign({},p,{partner:"",t:now()});
+    if(q&&S.people[q]&&S.people[q].partner===x)S.people[q]=Object.assign({},S.people[q],{partner:"",t:now()});}
+  unlink(a);if(b){unlink(b);S.people[a]=Object.assign({},S.people[a],{partner:b,t:now()});S.people[b]=Object.assign({},S.people[b],{partner:a,t:now()});}
+}
+
+/* ---------- Navigation ---------- */
+function route(){var h=location.hash.replace(/^#/,"");var m=h.match(/^g-([a-z0-9]{10})$/);return m?m[1]:"";}
+var ui={};function resetUi(){ui={newGroup:false,adding:false,edit:null,confirm:null,pending:null,reveal:{},sending:null,rename:false,showMail:false};}
+resetUi();
+window.addEventListener("hashchange",function(){resetUi();render();window.scrollTo(0,0);});
+function focusLater(id){setTimeout(function(){var i=$(id);if(i)i.focus();},0);}
+
+function render(){
+  var ae=document.activeElement,keep=ae&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
+  var drafts={};document.querySelectorAll("[data-draft]").forEach(function(i){drafts[i.id]=i.type==="checkbox"?i.checked:i.value;});
+  var y=window.scrollY;
+  var h=$("head"),m=$("main");h.textContent="";m.textContent="";
+  if(!A)renderSetup(h,m);else{var g=route();if(g&&A.S.groups[g]&&!A.S.groups[g].del)renderGroup(h,m,g);else renderHome(h,m);}
+  Object.keys(drafts).forEach(function(id){var i=$(id);if(i&&i.type!=="checkbox")i.value=drafts[id];});
+  if(keep){var i=$(keep.id);if(i){i.focus({preventScroll:true});try{i.setSelectionRange(keep.s,keep.e);}catch(_){}}}
+  window.scrollTo(0,y);
+}
+
+/* ---------- Einrichtung ---------- */
+function renderSetup(h,m){
+  h.appendChild(el("span",{cls:"eyebrow",text:"Familien-Wichteln"}));
+  h.appendChild(el("h1",{text:"Wichtel-Admin"}));
+  m.appendChild(el("section",{cls:"sheet"},[el("h2",{text:"Neu anfangen"}),
+    el("p",{cls:"hint",text:"Legt einen neuen Admin-Bereich an. Du bekommst einen Admin-Code, mit dem du ihn auch auf anderen Geräten öffnest."}),
+    el("div",{},[el("button",{cls:"btn",type:"button",on:{click:function(){openAdmin(gid(12));}}},["Admin-Bereich anlegen"])])]));
+  m.appendChild(el("form",{cls:"sheet",on:{submit:function(e){e.preventDefault();var c=cut($("codeIn").value,20).toLowerCase().replace(/[^a-z0-9]/g,"");
+      if(!W.RID.test(c)){$("codeErr").hidden=false;return;}openAdmin(c);}}},[el("h2",{text:"Admin-Code eingeben"}),
+    el("p",{cls:"hint",text:"Du hast schon einen Admin-Bereich auf einem anderen Gerät? Gib dort angezeigten Code ein."}),
+    el("div",{cls:"row"},[el("input",{type:"text",id:"codeIn",autocapitalize:"off",spellcheck:"false",placeholder:"12 Zeichen","aria-label":"Admin-Code"}),el("button",{cls:"btn",type:"submit"},["Öffnen"])]),
+    el("p",{cls:"hint",id:"codeErr",hidden:true,text:"Der Code hat 12 Zeichen aus Kleinbuchstaben und Ziffern."})]));
+}
+
+/* ---------- Übersicht ---------- */
+function renderHome(h,m){
+  document.title="Wichtel-Admin";
+  h.appendChild(el("a",{cls:"back",href:"./"},[el("span",{icon:"back","aria-hidden":"true"}),"Zum Wunschzettel"]));
+  h.appendChild(el("h1",{text:"Wichtel-Admin"}));
+  var G=groups();
+  var s=el("section",{cls:"sheet"},[el("h2",{text:"Wichtelgruppen"})]);m.appendChild(s);
+  if(!A.loaded&&!G.length)s.appendChild(el("p",{cls:"hint",text:"Lädt …"}));
+  else if(!G.length)s.appendChild(el("p",{cls:"hint",text:"Noch keine Gruppe. Eine Gruppe sind die Leute, die jedes Jahr miteinander wichteln, z. B. eine Familie."}));
+  if(G.length){var ul=el("ul",{cls:"list"});G.forEach(function(g){var n=members(g.id).length,d=draws(g.id)[0];
+    ul.appendChild(el("li",{cls:"grp"},[el("a",{href:"#g-"+g.id},[el("span",{cls:"gift",icon:"gift","aria-hidden":"true"}),
+      el("span",{},[el("span",{cls:"gn",text:g.name}),el("small",{text:n+(n===1?" Person":" Personen")+(d?" · zuletzt: "+d.name:"")})])])]));});s.appendChild(ul);}
+  if(ui.newGroup){
+    s.appendChild(el("form",{cls:"row",on:{submit:function(e){e.preventDefault();var n=cut($("gName").value,60);if(!n)return;var id=gid();ui.newGroup=false;
+      A.change(function(S){S.groups[id]={name:n,c:now(),t:now(),del:false,noPartners:true,avoidLast:true,subject:"",message:""};});location.hash="g-"+id;}}},[
+      el("input",{type:"text",id:"gName","data-draft":1,maxlength:60,placeholder:"z. B. Familie Lassak","aria-label":"Name der Gruppe",required:true}),
+      el("button",{cls:"btn",type:"submit"},["Anlegen"]),el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.newGroup=false;render();}}},["Abbrechen"])]));
+    focusLater("gName");
+  } else s.appendChild(el("div",{},[el("button",{cls:"btn",type:"button",on:{click:function(){ui.newGroup=true;render();}}},["+ Neue Gruppe"])]));
+
+  /* E-Mail-Versand */
+  var e=ejs();
+  m.appendChild(el("details",{cls:"sheet",open:ejsReady()?null:true},[el("summary",{},[el("h2",{text:"E-Mail-Versand"+(ejsReady()?" ✓":"")})]),
+    el("p",{cls:"hint",text:"Mails werden über den kostenlosen Dienst EmailJS verschickt (bis 200 Mails im Monat). Die Zugangsdaten bleiben nur in diesem Browser gespeichert."}),
+    el("ol",{cls:"hint"},[
+      el("li",{},["Auf ",el("a",{href:"https://www.emailjs.com",target:"_blank",rel:"noopener"},["emailjs.com"])," ein Konto anlegen und unter „Email Services“ dein Postfach verbinden."]),
+      el("li",{},["Unter „Email Templates“ eine Vorlage anlegen: Empfänger ",el("code",{text:"{{to_email}}"}),", Betreff ",el("code",{text:"{{subject}}"}),", Inhalt ",el("code",{text:"{{message}}"}),"."]),
+      el("li",{text:"Service-ID, Template-ID und den Public Key (Account → General) hier eintragen."})]),
+    el("form",{cls:"sheet",style:"padding:0;background:none;box-shadow:none",on:{submit:function(ev){ev.preventDefault();
+      lsSet("emailjs",JSON.stringify({service:cut($("ejS").value,80),template:cut($("ejT").value,80),key:cut($("ejK").value,120)}));render();setSt("ok","Gespeichert");}}},[
+      el("label",{cls:"f"},["Service-ID",el("input",{type:"text",id:"ejS",value:e.service||"",autocapitalize:"off",spellcheck:"false"})]),
+      el("label",{cls:"f"},["Template-ID",el("input",{type:"text",id:"ejT",value:e.template||"",autocapitalize:"off",spellcheck:"false"})]),
+      el("label",{cls:"f"},["Public Key",el("input",{type:"text",id:"ejK",value:e.key||"",autocapitalize:"off",spellcheck:"false"})]),
+      el("div",{},[el("button",{cls:"btn",type:"submit"},["Speichern"])])]),
+    el("p",{cls:"hint",text:"Ohne EmailJS kannst du jede Mail auch einzeln über dein Mail-Programm öffnen."})]));
+
+  /* Admin-Code */
+  m.appendChild(el("details",{cls:"sheet"},[el("summary",{},[el("h2",{text:"Admin-Code"})]),
+    el("p",{cls:"hint",text:"Mit diesem Code öffnest du den Admin-Bereich auf einem anderen Gerät. Wer den Code kennt, sieht alle Auslosungen und E-Mail-Adressen. Gib ihn nicht weiter."}),
+    el("div",{cls:"row"},[el("span",{cls:"code",text:code}),el("button",{cls:"btn ghost small",type:"button",on:{click:function(ev){var b=ev.currentTarget;
+      if(navigator.clipboard)navigator.clipboard.writeText(code).then(function(){b.textContent="Kopiert";},function(){});}}},["Kopieren"])]),
+    ui.confirm==="logout"?el("div",{cls:"confirm"},["Admin-Bereich auf diesem Gerät schließen? Die Daten bleiben erhalten.",
+      el("button",{cls:"btn",type:"button",on:{click:function(){lsSet("admin","");code="";A=null;resetUi();render();}}},["Schließen"]),
+      el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.confirm=null;render();}}},["Abbrechen"])])
+    :el("div",{},[el("button",{cls:"btn ghost small",type:"button",on:{click:function(){ui.confirm="logout";render();}}},["Auf diesem Gerät abmelden"])])]));
+}
+
+/* ---------- Gruppe ---------- */
+function renderGroup(h,m,gidv){
+  var g=A.S.groups[gidv],M=members(gidv),D=draws(gidv),last=D[0]||null;
+  document.title=g.name+" · Wichtel-Admin";
+  h.appendChild(el("a",{cls:"back",href:"#"},[el("span",{icon:"back","aria-hidden":"true"}),"Alle Gruppen"]));
+  h.appendChild(el("span",{cls:"eyebrow",text:"Wichtelgruppe"}));
+  if(ui.rename){
+    h.appendChild(el("form",{cls:"row",on:{submit:function(e){e.preventDefault();var n=cut($("gRen").value,60);if(!n)return;ui.rename=false;
+      A.change(function(S){S.groups[gidv]=Object.assign({},S.groups[gidv],{name:n,t:now()});});}}},[
+      el("input",{type:"text",id:"gRen","data-draft":1,value:g.name,maxlength:60,"aria-label":"Name der Gruppe"}),el("button",{cls:"btn",type:"submit"},["OK"])]));focusLater("gRen");
+  } else h.appendChild(el("div",{cls:"row"},[el("h1",{text:g.name}),el("button",{cls:"ic",type:"button",icon:"edit","aria-label":"Gruppe umbenennen",style:"color:var(--gold-2)",on:{click:function(){ui.rename=true;render();}}})]));
+  function upd(fn){A.change(fn);}
+
+  /* Teilnehmer */
+  var s=el("section",{cls:"sheet"},[el("h2",{text:"Teilnehmer"})]);m.appendChild(s);
+  if(!M.length)s.appendChild(el("p",{cls:"hint",text:"Trag alle ein, die mitwichteln. Die E-Mail brauchst du für die Benachrichtigung."}));
+  var ul=el("ul",{cls:"list"});s.appendChild(ul);
+  M.forEach(function(p){
+    var li=el("li",{cls:"person"});ul.appendChild(li);
+    if(ui.edit===p.id){
+      var sel=el("select",{id:"eP_"+p.id,"aria-label":"Partner"},[el("option",{value:"",text:"Kein Partner"})].concat(M.filter(function(q){return q.id!==p.id;}).map(function(q){
+        return el("option",{value:q.id,selected:p.partner===q.id?true:null,text:q.name+(q.partner&&q.partner!==p.id?" (ist mit "+pname(q.partner)+")":"")});})));
+      li.appendChild(el("form",{cls:"edit",on:{submit:function(e){e.preventDefault();var n=cut($("eN_"+p.id).value,40);if(!n)return;
+        var em=cut($("eE_"+p.id).value,120),mail=W.email(em);if(em&&!mail){$("eE_"+p.id).setCustomValidity("Bitte eine gültige E-Mail-Adresse eingeben.");$("eE_"+p.id).reportValidity();return;}
+        var pa=$("eP_"+p.id).value;ui.edit=null;
+        upd(function(S){S.people[p.id]=Object.assign({},S.people[p.id],{name:n,email:mail,t:now()});if(pa!==(S.people[p.id].partner||""))setPartner(S,p.id,pa);});}}},[
+        el("label",{cls:"f"},["Name",el("input",{type:"text",id:"eN_"+p.id,"data-draft":1,value:p.name,maxlength:40,required:true})]),
+        el("label",{cls:"f"},["E-Mail",el("input",{type:"email",id:"eE_"+p.id,"data-draft":1,value:p.email,maxlength:120,autocapitalize:"off",on:{input:function(e){e.target.setCustomValidity("");}}})]),
+        el("label",{cls:"f"},["Partner",sel]),
+        el("div",{cls:"row",style:"align-self:end"},[el("button",{cls:"btn",type:"submit"},["Speichern"]),el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.edit=null;render();}}},["Abbrechen"])]),
+        ui.confirm==="p:"+p.id?el("div",{cls:"confirm",style:"grid-column:1/-1"},[p.name+" aus der Gruppe entfernen?",
+          el("button",{cls:"btn",type:"button",on:{click:function(){ui.confirm=null;ui.edit=null;upd(function(S){setPartner(S,p.id,"");S.people[p.id]=Object.assign({},S.people[p.id],{del:true,t:now()});});}}},["Entfernen"]),
+          el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.confirm=null;render();}}},["Abbrechen"])])
+        :el("div",{style:"grid-column:1/-1"},[el("button",{cls:"btn ghost small",type:"button",on:{click:function(){ui.confirm="p:"+p.id;render();}}},["Aus der Gruppe entfernen"])])]));
+      return;
+    }
+    li.appendChild(el("div",{style:"min-width:0;display:grid;gap:.05rem"},[el("span",{cls:"pn",text:p.name}),
+      el("span",{cls:"pm"+(p.email?"":" missing"),text:p.email||"Keine E-Mail"}),
+      p.partner&&A.S.people[p.partner]&&!A.S.people[p.partner].del?el("span",{cls:"pp"},[el("span",{icon:"heart","aria-hidden":"true"}),"Partner: "+pname(p.partner)]):null]));
+    li.appendChild(el("button",{cls:"ic",type:"button",icon:"edit","aria-label":p.name+" bearbeiten",on:{click:function(){ui.edit=p.id;ui.confirm=null;render();}}}));
+  });
+  if(ui.adding){
+    s.appendChild(el("form",{cls:"person",style:"grid-template-columns:1fr",on:{submit:function(e){e.preventDefault();var n=cut($("nN").value,40);if(!n)return;
+      var em=cut($("nE").value,120),mail=W.email(em);if(em&&!mail){$("nE").setCustomValidity("Bitte eine gültige E-Mail-Adresse eingeben.");$("nE").reportValidity();return;}
+      var id=gid();upd(function(S){S.people[id]={g:gidv,name:n,email:mail,partner:"",c:now(),t:now(),del:false};});
+      $("nN").value="";$("nE").value="";focusLater("nN");}}},[
+      el("div",{cls:"edit"},[el("input",{type:"text",id:"nN","data-draft":1,maxlength:40,placeholder:"Name","aria-label":"Name",required:true}),
+        el("input",{type:"email",id:"nE","data-draft":1,maxlength:120,placeholder:"E-Mail","aria-label":"E-Mail",autocapitalize:"off",on:{input:function(e){e.target.setCustomValidity("");}}})]),
+      el("div",{cls:"row"},[el("button",{cls:"btn",type:"submit"},["Hinzufügen"]),el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.adding=false;render();}}},["Fertig"])])]));
+    if(!keepFocusIn("nN","nE"))focusLater("nN");
+  } else s.appendChild(el("div",{},[el("button",{cls:"btn",type:"button",on:{click:function(){ui.adding=true;ui.edit=null;render();}}},["+ Person"])]));
+  if(M.length>1)s.appendChild(el("p",{cls:"hint",text:"Partner verknüpfst du über den Stift bei einer Person."}));
+
+  /* Regeln */
+  m.appendChild(el("section",{cls:"sheet"},[el("h2",{text:"Regeln"}),
+    el("label",{cls:"check"},[el("input",{type:"checkbox",checked:g.noPartners?true:null,on:{change:function(e){var v=e.target.checked;upd(function(S){S.groups[gidv]=Object.assign({},S.groups[gidv],{noPartners:v,t:now()});});}}}),
+      el("span",{},["Partner ziehen sich nicht gegenseitig"])]),
+    el("label",{cls:"check"},[el("input",{type:"checkbox",checked:g.avoidLast?true:null,on:{change:function(e){var v=e.target.checked;upd(function(S){S.groups[gidv]=Object.assign({},S.groups[gidv],{avoidLast:v,t:now()});});}}}),
+      el("span",{},["Niemand zieht dieselbe Person wie bei der letzten Auslosung",el("br"),el("small",{cls:"hint",text:last?"Letzte Auslosung: "+last.name:"Es gibt noch keine frühere Auslosung."})])])]));
+
+  /* Neue Auslosung */
+  var year=new Date().getFullYear(),withMail=M.filter(function(p){return p.email;}).length;
+  var ds=el("section",{cls:"sheet"},[el("h2",{text:"Neue Auslosung"})]);m.appendChild(ds);
+  if(M.length<3)ds.appendChild(el("p",{cls:"hint",text:"Für eine Auslosung braucht es mindestens drei Teilnehmer."}));
+  else if(!ui.pending){
+    ds.appendChild(el("label",{cls:"f"},["Name der Wunschrunde",el("input",{type:"text",id:"dName","data-draft":1,maxlength:60,value:g.name+" "+year})]));
+    ds.appendChild(el("label",{cls:"f"},["Budget (optional)",el("input",{type:"text",id:"dBudget","data-draft":1,maxlength:20,inputmode:"decimal",placeholder:"z. B. 25"})]));
+    ds.appendChild(el("div",{},[el("button",{cls:"btn",type:"button",on:{click:function(){doDraw(gidv,M,last,g);}}},["Auslosen"])]));
+    if(ui.drawErr)ds.appendChild(el("p",{cls:"note",text:ui.drawErr}));
+  } else {
+    var P=ui.pending;
+    ds.appendChild(el("p",{cls:"hint",text:"„"+P.name+"“"+(P.budget?" · Budget "+W.euro(P.budget):"")+". Die Zuordnung ist verdeckt, damit du als Teilnehmer nicht spickst."}));
+    ds.appendChild(pairList(P.pairs,null,"pend"));
+    ds.appendChild(el("div",{cls:"row"},[
+      el("button",{cls:"btn wide",type:"button",id:"confirmBtn",on:{click:function(e){confirmDraw(gidv,M,e.currentTarget);}}},["Bestätigen und Wunschrunde anlegen"]),
+      el("button",{cls:"btn ghost",type:"button",on:{click:function(){doDraw(gidv,M,last,g,P.name,P.budget);}}},["Neu auslosen"]),
+      el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.pending=null;render();}}},["Verwerfen"])]));
+    if(ui.drawErr)ds.appendChild(el("p",{cls:"note",text:ui.drawErr}));
+  }
+
+  /* Bisherige Auslosungen */
+  if(D.length){
+    var hs=el("section",{cls:"sheet"},[el("h2",{text:"Auslosungen"})]);m.appendChild(hs);
+    var dl=el("ul",{cls:"list"});hs.appendChild(dl);
+    D.forEach(function(d){
+      var link=d.round?W.roundUrl(d.round):"",open=Object.keys(d.pairs).filter(function(a){return !d.sent[a];});
+      var mailable=open.filter(function(a){return A.S.people[a]&&A.S.people[a].email;});
+      var li=el("li",{cls:"draw"},[el("div",{cls:"dh"},[el("span",{cls:"dn",text:d.name}),el("span",{cls:"dd",text:W.day(d.c)+(d.budget?" · "+W.euro(d.budget):"")})]),
+        link?el("a",{href:link,target:"_blank",rel:"noopener",style:"color:var(--red);font-weight:700;overflow-wrap:anywhere"},["Wunschrunde öffnen ↗"]):null,
+        pairList(d.pairs,d,"d"+d.id)]);
+      if(ui.sending===d.id)li.appendChild(el("p",{cls:"note",id:"sendSt_"+d.id,text:ui.sendMsg||"Sende …"}));
+      else if(ui.sendDone&&ui.sendDone.id===d.id)li.appendChild(el("p",{cls:"note"+(ui.sendDone.ok?" ok":""),text:ui.sendDone.text}));
+      var acts=el("div",{cls:"row"});li.appendChild(acts);
+      if(open.length){
+        acts.appendChild(el("button",{cls:"btn",type:"button",disabled:(ui.sending||!mailable.length)?true:null,on:{click:function(){sendAll(d);}}},[el("span",{icon:"mail","aria-hidden":"true"}),
+          mailable.length===Object.keys(d.pairs).length?"Alle benachrichtigen":mailable.length+" benachrichtigen"]));
+        if(!ejsReady())acts.appendChild(el("span",{cls:"hint",text:"Erst den E-Mail-Versand in der Übersicht einrichten, oder einzeln über das Mail-Symbol senden."}));
+      } else acts.appendChild(el("span",{cls:"hint",text:"Alle wurden benachrichtigt."}));
+      var missing=Object.keys(d.pairs).filter(function(a){return !(A.S.people[a]&&A.S.people[a].email);});
+      if(missing.length)li.appendChild(el("p",{cls:"hint",text:"Ohne E-Mail: "+missing.map(pname).join(", ")+". Trag die Adresse bei den Teilnehmern nach."}));
+      if(ui.confirm==="d:"+d.id)li.appendChild(el("div",{cls:"confirm"},["Auslosung löschen? Die Wunschrunde bleibt bestehen.",
+        el("button",{cls:"btn",type:"button",on:{click:function(){ui.confirm=null;upd(function(S){S.draws[d.id]=Object.assign({},S.draws[d.id],{del:true,t:now()});});}}},["Löschen"]),
+        el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.confirm=null;render();}}},["Abbrechen"])]));
+      else li.appendChild(el("div",{},[el("button",{cls:"btn ghost small",type:"button",on:{click:function(){ui.confirm="d:"+d.id;render();}}},["Auslosung löschen"])]));
+      dl.appendChild(li);
+    });
+  }
+
+  /* E-Mail-Text */
+  m.appendChild(el("details",{cls:"sheet",open:ui.showMail?true:null,on:{toggle:function(e){ui.showMail=e.target.open;}}},[el("summary",{},[el("h2",{text:"Text der E-Mail"})]),
+    el("p",{cls:"hint",text:"Platzhalter: {name} Empfänger, {wichtel} gezogene Person, {runde} Name der Wunschrunde, {link} Link zur Wunschrunde, {budget} Budget (Zeile entfällt ohne Budget)."}),
+    el("form",{style:"display:grid;gap:.6rem",on:{submit:function(e){e.preventDefault();var sj=cut($("mSub").value,200),ms=cut($("mMsg").value,3000);
+      upd(function(S){S.groups[gidv]=Object.assign({},S.groups[gidv],{subject:sj===DEF_SUBJECT?"":sj,message:ms===DEF_MESSAGE?"":ms,t:now()});});}}},[
+      el("label",{cls:"f"},["Betreff",el("input",{type:"text",id:"mSub","data-draft":1,maxlength:200,value:g.subject||DEF_SUBJECT})]),
+      el("label",{cls:"f"},["Nachricht",el("textarea",{id:"mMsg","data-draft":1,maxlength:3000,rows:10},[g.message||DEF_MESSAGE])]),
+      el("div",{cls:"row"},[el("button",{cls:"btn",type:"submit"},["Text speichern"]),
+        el("button",{cls:"btn ghost",type:"button",on:{click:function(){upd(function(S){S.groups[gidv]=Object.assign({},S.groups[gidv],{subject:"",message:"",t:now()});});
+          $("mSub").value=DEF_SUBJECT;$("mMsg").value=DEF_MESSAGE;}}},["Standardtext"])])])]));
+
+  /* Gruppe löschen */
+  m.appendChild(el("section",{cls:"sheet"},[ui.confirm==="g"?el("div",{cls:"confirm"},["Gruppe „"+g.name+"“ mit allen Teilnehmern löschen? Wunschrunden bleiben bestehen.",
+      el("button",{cls:"btn",type:"button",on:{click:function(){ui.confirm=null;upd(function(S){S.groups[gidv]=Object.assign({},S.groups[gidv],{del:true,t:now()});});location.hash="";}}},["Löschen"]),
+      el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.confirm=null;render();}}},["Abbrechen"])])
+    :el("div",{},[el("button",{cls:"btn ghost small",type:"button",on:{click:function(){ui.confirm="g";render();}}},["Gruppe löschen"])])]));
+}
+function keepFocusIn(){var a=document.activeElement;return a&&Array.prototype.indexOf.call(arguments,a.id)>=0;}
+
+/* Liste „A → B“, verdeckt bis zum Aufdecken. d = gespeicherte Auslosung (mit Versandstatus) oder null. */
+function pairList(pairs,d,key){
+  var ul=el("ul",{cls:"pairs"}),all=!!ui.reveal[key+":all"];
+  Object.keys(pairs).sort(function(a,b){return pname(a).localeCompare(pname(b),"de");}).forEach(function(a){
+    var shown=all||ui.reveal[key+":"+a],p=A.S.people[a];
+    var li=el("li",{cls:"pair"},[el("span",{cls:"who",text:pname(a)}),el("span",{cls:"arr","aria-hidden":"true",text:"→"}),
+      shown?el("span",{cls:"who",text:pname(pairs[a])}):el("button",{cls:"ic",type:"button",icon:"eye","aria-label":"Zeigen, wen "+pname(a)+" beschenkt",style:"justify-self:start",
+        on:{click:function(){ui.reveal[key+":"+a]=true;render();}}}),
+      d?el("span",{style:"display:flex;align-items:center;gap:.25rem"},[
+        d.sent[a]?el("span",{cls:"st ok",text:"✓ gesendet"}):el("span",{cls:"st",text:p&&p.email?"offen":"ohne E-Mail"}),
+        p&&p.email?el("a",{cls:"ic",href:mailto(d,a),"aria-label":"Mail an "+pname(a)+" im Mail-Programm öffnen",title:"Im Mail-Programm öffnen",
+          on:{click:function(){markSent(d.id,a);}}},[el("span",{icon:"mail"})]):null]):el("span")]);
+    ul.appendChild(li);});
+  ul.appendChild(el("li",{},[el("button",{cls:"btn ghost small",type:"button",on:{click:function(){ui.reveal[key+":all"]=!all;if(all)Object.keys(ui.reveal).forEach(function(k){if(k.indexOf(key+":")===0)delete ui.reveal[k];});render();}}},
+    [all?"Alle verdecken":"Alle aufdecken"])]));
+  return ul;
+}
+
+/* ---------- Auslosen ---------- */
+function doDraw(gidv,M,last,g,name,budget){
+  var nm=name||cut(($("dName")||{}).value,60)||g.name+" "+new Date().getFullYear(),bd=budget!=null?budget:cut(($("dBudget")||{}).value,20);
+  var res=W.draw(M.map(function(p){return {id:p.id,partner:p.partner};}),{noPartners:g.noPartners,last:g.avoidLast&&last?last.pairs:null});
+  if(!res){ui.drawErr="Mit diesen Regeln ist keine Auslosung möglich. Schalte eine Regel aus oder nimm weitere Personen dazu.";ui.pending=null;render();return;}
+  ui.drawErr="";ui.pending={name:nm,budget:bd,pairs:res};Object.keys(ui.reveal).forEach(function(k){if(k.indexOf("pend:")===0)delete ui.reveal[k];});render();
+}
+function confirmDraw(gidv,M,btn){
+  var P=ui.pending;if(!P)return;btn.disabled=true;btn.textContent="Lege Wunschrunde an …";
+  var names=M.map(function(p){return p.name;}).sort(function(a,b){return a.localeCompare(b,"de");});
+  W.createRound(P.name,names,P.budget,{setSt:setSt}).then(function(rid){
+    var id=gid(),t=now();
+    A.change(function(S){S.draws[id]={g:gidv,name:P.name,budget:P.budget?W.euro(P.budget):"",round:rid,c:t,t:t,del:false,pairs:P.pairs,sent:{}};});
+    ui.pending=null;ui.sendDone={id:id,ok:true,text:"Wunschrunde angelegt. Jetzt kannst du alle benachrichtigen."};render();
+  },function(){btn.disabled=false;btn.textContent="Bestätigen und Wunschrunde anlegen";ui.drawErr="Die Wunschrunde konnte nicht angelegt werden. Prüfe die Internetverbindung und versuch es noch einmal.";render();});
+}
+
+/* ---------- Benachrichtigen ---------- */
+function mailParts(d,a){var g=A.S.groups[d.g]||{},p=A.S.people[a]||{};
+  var v={name:p.name,wichtel:pname(d.pairs[a]),runde:d.name,link:d.round?W.roundUrl(d.round):"",budget:d.budget};
+  return {to:p.email,toName:p.name,subject:fill(g.subject||DEF_SUBJECT,v),message:fill(g.message||DEF_MESSAGE,v)};}
+function mailto(d,a){var x=mailParts(d,a);return "mailto:"+encodeURIComponent(x.to)+"?subject="+encodeURIComponent(x.subject)+"&body="+encodeURIComponent(x.message);}
+function markSent(did,a){setTimeout(function(){A.change(function(S){var d=S.draws[did];if(!d)return;var sent=Object.assign({},d.sent);sent[a]=now();S.draws[did]=Object.assign({},d,{sent:sent,t:now()});});},300);}
+function sendAll(d){
+  if(!ejsReady()){ui.sendDone={id:d.id,ok:false,text:"Der E-Mail-Versand ist noch nicht eingerichtet. Richte ihn in der Übersicht unter „E-Mail-Versand“ ein, oder öffne die Mails einzeln über das Mail-Symbol."};render();return;}
+  var e=ejs(),todo=Object.keys(d.pairs).filter(function(a){return !d.sent[a]&&A.S.people[a]&&A.S.people[a].email;}),ok=0,fail=[];
+  ui.sending=d.id;ui.sendDone=null;ui.sendMsg="Sende 1 von "+todo.length+" …";render();
+  (function next(i){
+    if(i>=todo.length){ui.sending=null;ui.sendDone={id:d.id,ok:!fail.length,text:ok+(ok===1?" Mail":" Mails")+" verschickt."+(fail.length?" Fehlgeschlagen: "+fail.join(", ")+". Versuch es noch einmal oder nimm das Mail-Symbol.":"")};render();return;}
+    var a=todo[i],x=mailParts(d,a);ui.sendMsg="Sende "+(i+1)+" von "+todo.length+" …";var n=$("sendSt_"+d.id);if(n)n.textContent=ui.sendMsg;
+    fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({service_id:e.service,template_id:e.template,user_id:e.key,template_params:{to_email:x.to,to_name:x.toName,subject:x.subject,message:x.message}})})
+    .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t||("HTTP "+r.status));});ok++;
+      A.change(function(S){var dd=S.draws[d.id];if(!dd)return;var sent=Object.assign({},dd.sent);sent[a]=now();S.draws[d.id]=Object.assign({},dd,{sent:sent,t:now()});});})
+    .catch(function(err){if(window.console)console.warn(err);fail.push(pname(a));})
+    .then(function(){setTimeout(function(){next(i+1);},1100);});
+  })(0);
+}
+
+render();if(A)A.sync();
+})();
+</script>
+</body>
+</html>
