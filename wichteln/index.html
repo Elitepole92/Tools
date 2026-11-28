@@ -156,6 +156,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .addbtn{width:100%;border:1.5px dashed var(--line);background:var(--paper);border-radius:10px;min-height:44px;color:var(--ink);font-weight:700}
 .addbtn:hover{border-color:var(--red);color:var(--red)}
 form.wishform{display:grid;gap:.45rem}
+.formacts{display:grid;grid-template-columns:1fr auto;gap:.5rem}
 .confirm{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.6rem 1rem;background:var(--soft);font-size:.95rem}
 .round .confirm{border-radius:10px;padding:.5rem .6rem}
 .welcome{color:var(--muted);text-align:center;padding:2rem 1rem}
@@ -494,11 +495,10 @@ function wishForm(R,p,w,mine){
     ui.form=w?null:{p:p.id,w:null};
     R.change(function(S){S.wishes[id]=o;});
     if(!w)focusLater("fWish_"+k);}}},[
-    el("div",{cls:"inline"},[
-      el("input",{type:"text",id:"fWish_"+k,"data-draft":1,maxlength:700,autocapitalize:"sentences",placeholder:"Wunsch oder Link","aria-label":"Wunsch oder Link",value:w?wishText(w):"",enterkeyhint:"done"}),
-      el("button",{cls:"btn",type:"submit"},[w?"Speichern":"Hinzufügen"])]),
+    el("input",{type:"text",id:"fWish_"+k,"data-draft":1,maxlength:700,autocapitalize:"sentences",placeholder:"Wunsch oder Link","aria-label":"Wunsch oder Link",value:w?wishText(w):"",enterkeyhint:"done"}),
     el("textarea",{id:"fNote_"+k,"data-draft":1,maxlength:500,rows:1,placeholder:"Kommentar","aria-label":"Kommentar"},[w?w.note:""]),
-    (w||!mine)?el("div",{cls:"inline"},[el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.form=null;render();}}},["Abbrechen"])]):null]);
+    el("div",{cls:"formacts"},[el("button",{cls:"btn",type:"submit"},["Speichern"]),
+      el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.form=null;render();}}},["Abbrechen"])])]);
 }
 
 var openCards={};
