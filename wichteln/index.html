@@ -316,15 +316,28 @@ function roundName(id){var r=rounds().filter(function(x){return x.id===id;})[0];
 
 /* ---------- Darstellung ---------- */
 var lastKey="";
-function focusLater(id){setTimeout(function(){var i=$(id);if(i&&document.activeElement!==i)i.focus();},0);}
+function focusLater(id){setTimeout(function(){var i=$(id);if(!i)return;if(document.activeElement!==i)i.focus({preventScroll:true});
+  var r=i.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height:innerHeight;
+  if(r.top<0||r.bottom>vh-8)i.scrollIntoView({block:"center",behavior:"smooth"});},0);}
+/* Die Seite soll beim Neuzeichnen nicht springen: ein Element bleibt an seiner Bildschirmposition. */
+var anchorPid="";
+function anchorSel(keep){
+  if(keep)return "#"+keep.id;
+  if(ui.form&&!ui.form.w&&$("fWish_"+ui.form.p))return "#fWish_"+ui.form.p;
+  if(anchorPid)return '[data-pid="'+anchorPid+'"]';
+  return "";}
+function focusPid(){if(ui.form)return ui.form.p;for(var k in openCards)if(openCards[k])return k;return "";}
 function render(){
   var ae=document.activeElement,keep=ae&&ae.id&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   var rid=routeId(),drafts={},fk=rid;
-  if(fk===lastKey)document.querySelectorAll("[data-draft]").forEach(function(i){drafts[i.id]=i.value;});
+  var asel=anchorSel(keep),an=asel&&document.querySelector(asel),atop=an?an.getBoundingClientRect().top:null;
+  var same=fk===lastKey;
+  if(same)document.querySelectorAll("[data-draft]").forEach(function(i){drafts[i.id]=i.value;});
   lastKey=fk;
   if(rid){lsSet("last",rid);renderRound(rid);}else renderMenu();
   Object.keys(drafts).forEach(function(id){var i=$(id);if(i)i.value=drafts[id];});
-  if(keep){var i=$(keep.id);if(i){i.focus();try{i.setSelectionRange(keep.s,keep.e);}catch(_){}}}
+  if(keep){var i=$(keep.id);if(i){i.focus({preventScroll:true});try{i.setSelectionRange(keep.s,keep.e);}catch(_){}}}
+  if(atop!=null&&same){var an2=document.querySelector(asel);if(an2){var d=an2.getBoundingClientRect().top-atop;if(Math.abs(d)>1)window.scrollBy(0,d);}}
   Object.keys(stores).forEach(function(k){stores[k].fresh={};});
   noteToggles();
 }
@@ -412,7 +425,7 @@ function renderRound(rid){
   if(P.length){var g=el("div",{cls:"grid"});P.forEach(function(p){g.appendChild(card(R,p,false));});m.appendChild(g);}
   else if(!R.loaded)m.appendChild(el("p",{cls:"welcome",text:"Lädt …"}));
   /* Person hinzufügen */
-  function openFor(id){openCards[id]=true;ui.form={p:id,w:null};}
+  function openFor(id){openCards={};openCards[id]=true;anchorPid="";ui.form={p:id,w:null};}
   if(ui.adding){
     m.appendChild(el("form",{cls:"inline",on:{submit:function(e){e.preventDefault();var nm=cut($("newName").value,40);if(!nm)return;
       var dup=P.filter(function(p){return p.name.toLowerCase()===nm.toLowerCase();})[0];ui.adding=false;
@@ -423,7 +436,7 @@ function renderRound(rid){
       el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.adding=false;render();}}},["Abbrechen"])]));
     focusLater("newName");
   } else {
-    m.appendChild(el("button",{cls:"newbtn"+(ui.form?" dim":""),type:"button",on:{click:function(){ui.adding=true;render();}}},["+ Neu"]));
+    m.appendChild(el("button",{cls:"newbtn"+(focusPid()?" dim":""),type:"button",on:{click:function(){ui.adding=true;render();}}},["+ Neu"]));
   }
 }
 function people(S){return Object.keys(S.people).filter(function(k){return !S.people[k].del&&S.people[k].name;})
@@ -433,7 +446,7 @@ function wishesOf(S,pid){return Object.keys(S.wishes).filter(function(k){var w=S
 
 function card(R,p,mine){
   var W=wishesOf(R.S,p.id);
-  var c=el("article",{cls:"card"+(mine?" mine":"")+(ui.form&&ui.form.p!==p.id?" dim":""),"aria-label":"Wunschzettel von "+p.name},[
+  var fp=focusPid(),c=el("article",{"data-pid":p.id,cls:"card"+(mine?" mine":"")+(fp&&fp!==p.id?" dim":""),"aria-label":"Wunschzettel von "+p.name},[
     el("header",{},[el("h2",{text:p.name}),
       el("button",{cls:"hdbtn",type:"button",icon:"more","aria-label":"Optionen für "+p.name,"aria-expanded":String(ui.menu===p.id),
         on:{click:function(){ui.menu=ui.menu===p.id?null:p.id;ui.confirm=null;ui.renaming=null;render();}}})])]);
@@ -459,7 +472,7 @@ function card(R,p,mine){
   var open=(ui.form&&ui.form.p===p.id)||!!openCards[p.id];
   var cnt=W.length?W.length+(W.length===1?" Wunsch":" Wünsche"):"Noch keine Wünsche";
   c.appendChild(el("button",{cls:"toggle",type:"button","aria-expanded":String(open),
-    on:{click:function(){openCards[p.id]=!open;if(open&&ui.form&&ui.form.p===p.id)ui.form=null;render();}}},
+    on:{click:function(){anchorPid=p.id;var o=!open;openCards={};if(o)openCards[p.id]=true;if(ui.form&&(!o||ui.form.p!==p.id))ui.form=null;ui.confirm=null;render();}}},
     [el("span",{cls:"chev","aria-hidden":"true"}),el("span",{cls:"tc",text:cnt}),el("span",{cls:"th",text:open?"ausblenden":"anzeigen"})]));
   if(!open)return c;
   if(W.length){var ul=el("ul",{cls:"wishes"});W.forEach(function(w){
@@ -469,7 +482,7 @@ function card(R,p,mine){
   if(!editingHere){
     var foot=el("div",{cls:"foot"});
     if(mine||(ui.form&&ui.form.p===p.id))foot.appendChild(wishForm(R,p,null,mine));
-    else foot.appendChild(el("button",{cls:"addbtn",type:"button",on:{click:function(){ui.form={p:p.id,w:null};ui.confirm=null;render();focusLater("fWish_"+p.id);}}},["+ Wunsch"]));
+    else foot.appendChild(el("button",{cls:"addbtn",type:"button",on:{click:function(){anchorPid=p.id;ui.form={p:p.id,w:null};ui.confirm=null;render();focusLater("fWish_"+p.id);}}},["+ Wunsch"]));
     c.appendChild(foot);
   }
   return c;
