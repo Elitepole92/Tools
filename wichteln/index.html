@@ -117,6 +117,8 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 /* Anhänger */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start}
 .card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;display:grid}
+.dim{opacity:.35;filter:grayscale(1)}
+@media (prefers-reduced-motion:no-preference){.card,.newbtn{transition:opacity .25s,filter .25s}}
 .card.mine{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .card header{background:var(--red);color:var(--onred);display:flex;align-items:center;gap:.6rem;padding:.65rem 1rem}
 .card header::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 3px var(--gold);flex:none}
@@ -345,7 +347,7 @@ function renderMenu(){
         el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.newRound=false;render();}}},["Abbrechen"])])]));
     focusLater("roundName");
   } else {
-    m.appendChild(el("button",{cls:"newbtn",type:"button",on:{click:function(){ui.newRound=true;render();}}},["+ Neue Runde starten"]));
+    m.appendChild(el("button",{cls:"newbtn"+(ui.form?" dim":""),type:"button",on:{click:function(){ui.newRound=true;render();}}},["+ Neue Runde starten"]));
   }
   var last=lsGet("last","");
   var ul=el("ul",{cls:"rounds","aria-label":"Runden"});
@@ -431,7 +433,7 @@ function wishesOf(S,pid){return Object.keys(S.wishes).filter(function(k){var w=S
 
 function card(R,p,mine){
   var W=wishesOf(R.S,p.id);
-  var c=el("article",{cls:"card"+(mine?" mine":""),"aria-label":"Wunschzettel von "+p.name},[
+  var c=el("article",{cls:"card"+(mine?" mine":"")+(ui.form&&ui.form.p!==p.id?" dim":""),"aria-label":"Wunschzettel von "+p.name},[
     el("header",{},[el("h2",{text:p.name}),
       el("button",{cls:"hdbtn",type:"button",icon:"more","aria-label":"Optionen für "+p.name,"aria-expanded":String(ui.menu===p.id),
         on:{click:function(){ui.menu=ui.menu===p.id?null:p.id;ui.confirm=null;ui.renaming=null;render();}}})])]);
