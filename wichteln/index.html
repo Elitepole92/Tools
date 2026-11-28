@@ -419,7 +419,7 @@ function renderRound(rid){
       el("button",{cls:"btn ghost",type:"button",on:{click:function(){ui.adding=false;render();}}},["Abbrechen"])]));
     focusLater("newName");
   } else {
-    m.appendChild(el("button",{cls:"newbtn",type:"button",on:{click:function(){ui.adding=true;render();}}},["+ Name eintragen"]));
+    m.appendChild(el("button",{cls:"newbtn",type:"button",on:{click:function(){ui.adding=true;render();}}},["+ Neu"]));
   }
 }
 function people(S){return Object.keys(S.people).filter(function(k){return !S.people[k].del&&S.people[k].name;})
