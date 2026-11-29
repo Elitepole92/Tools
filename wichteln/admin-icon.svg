@@ -8,7 +8,7 @@
   <rect width="512" height="512" fill="url(#bg)"/>
   <g fill="#ffffff" opacity=".85">
     <circle cx="70" cy="80" r="7"/><circle cx="430" cy="64" r="9"/><circle cx="460" cy="190" r="6"/><circle cx="52" cy="230" r="5"/>
-    <circle cx="150" cy="44" r="5"/><circle cx="360" cy="120" r="5"/><circle cx="100" cy="150" r="4"/><circle cx="470" cy="300" r="5"/><circle cx="40" cy="340" r="7"/>
+    <circle cx="470" cy="300" r="5"/><circle cx="40" cy="340" r="7"/>
   </g>
   <ellipse cx="256" cy="452" rx="190" ry="22" fill="#000" opacity=".25"/>
   <rect x="106" y="236" width="300" height="214" rx="14" fill="url(#box)"/>
@@ -20,4 +20,8 @@
   <path d="M256 198 C 232 150, 186 148, 186 170" fill="none" stroke="#b8860b" stroke-width="6" stroke-linecap="round" opacity=".6"/>
   <path d="M256 198 C 280 150, 326 148, 326 170" fill="none" stroke="#b8860b" stroke-width="6" stroke-linecap="round" opacity=".6"/>
   <circle cx="256" cy="196" r="22" fill="#f2c94c"/>
+  <g transform="translate(256 80)">
+    <rect x="-118" y="-46" width="236" height="68" rx="34" fill="#0b1c40" opacity=".55"/>
+    <text x="0" y="8" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-weight="700" font-size="50" letter-spacing="8" fill="#f6d77a">ADMIN</text>
+  </g>
 </svg>
