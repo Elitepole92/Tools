@@ -22,3 +22,15 @@ https://elitepole92.github.io/Tools/wichteln/admin.html
 - Auslosung: jeder bekommt eine andere Person. Optional ziehen sich Partner nicht gegenseitig, und niemand zieht dieselbe Person wie bei der letzten Auslosung der Gruppe.
 - Bestätigen legt im Wunschzettel eine neue Runde mit allen Namen (und Budget) an.
 - Benachrichtigung per E-Mail über EmailJS (Service-ID, Template-ID und Public Key werden nur im Browser gespeichert, Vorlage mit `{{to_email}}`, `{{subject}}`, `{{message}}`), oder einzeln über das Mail-Programm.
+
+## Einkaufsliste (`einkaufsliste/`)
+
+Web-Version der Einkaufslisten-App zum Testen: https://elitepole92.github.io/Tools/einkaufsliste/
+
+- Artikel eintippen, auch mehrere auf einmal („Milch, Brot und 6 Eier“, „2 kg Äpfel“). Warengruppe wird erraten und gemerkt, Vorschläge aus bisherigen Einkäufen.
+- Läden mit eigenem Laufweg (Reihenfolge der Warengruppen). Die Liste sortiert sich nach dem gewählten Laden, oben die Route mit den Stationen.
+- Abhaken („Im Wagen“), Abgehakte entfernen, Einträge bearbeiten/löschen, Rückgängig.
+- Warengruppen umbenennen, sortieren, anlegen, löschen.
+- Speicher: nur lokal im Browser (`localStorage`, Schlüssel `einkaufsliste.v1`), kein Abgleich zwischen Geräten. Übertragen per „Daten sichern“ (Text kopieren/einfügen).
+- Artikel per Link hinzufügen: `…/einkaufsliste/?add=Milch%20und%20Brot` (z. B. aus einem Kurzbefehl).
+- Home-Bildschirm-fähig und offline nutzbar (`manifest.webmanifest`, `sw.js`).
