@@ -125,25 +125,36 @@ textarea{width:100%;min-height:150px;border:0;background:none;padding:12px 14px;
 // ---------- Daten ----------
 const KEY = 'einkaufsliste.v1';
 const DEFAULT_CATS = [
-  ['obst','Obst & Gemüse','🥦'],['brot','Brot & Backwaren','🥖'],['kuehl','Milch & Kühlregal','🧀'],
-  ['fleisch','Fleisch & Fisch','🥩'],['tk','Tiefkühl','🧊'],['nudeln','Nudeln, Reis & Backen','🍝'],
-  ['vorrat','Konserven & Vorrat','🥫'],['fruehstueck','Frühstück & Aufstrich','🍯'],['suess','Süßes & Snacks','🍫'],
-  ['getraenke','Getränke','🥤'],['drogerie','Drogerie & Hygiene','🧴'],['haushalt','Haushalt','🧽'],['sonstiges','Sonstiges','🛒']];
+  ['obst','Obst & Gemüse','🥦'],['blumen','Blumen & Pflanzen','💐'],['brot','Brot & Backwaren','🥖'],
+  ['kuehl','Milch & Kühlregal','🥛'],['wurstkaese','Wurst & Käse','🧀'],['fleisch','Fleisch & Fisch','🥩'],['tk','Tiefkühl','🧊'],
+  ['nudeln','Nudeln, Reis & Backen','🍝'],['vorrat','Konserven & Vorrat','🥫'],['fruehstueck','Frühstück & Aufstrich','🍯'],
+  ['suess','Süßes & Snacks','🍫'],['getraenke','Getränke','🥤'],['wein','Wein & Spirituosen','🍷'],
+  ['drogerie','Drogerie & Hygiene','🧴'],['haushalt','Haushalt','🧽'],['tier','Tierbedarf','🐾'],
+  ['aktion','Aktionsware & Non-Food','🏷️'],['sonstiges','Sonstiges','🛒']];
 const FALLBACK = 'sonstiges';
 const HINTS = {
   obst:['apfel','äpfel','banane','birne','tomate','gurke','salat','zwiebel','kartoffel','möhre','karotte','paprika','zitrone','orange','beeren','trauben','knoblauch','pilze','champignon','zucchini','brokkoli','avocado','kräuter','lauch','obst','gemüse'],
   brot:['brot','brötchen','toast','baguette','croissant','kuchen','brezel'],
-  kuehl:['milch','joghurt','quark','käse','butter','sahne','schmand','eier','ei','frischkäse','mozzarella','feta','margarine','pudding','skyr'],
-  fleisch:['fleisch','hack','wurst','schinken','hähnchen','huhn','pute','lachs','fisch','salami','speck','steak','würstchen','aufschnitt'],
+  fleisch:['fleisch','hack','hackfleisch','hähnchen','huhn','pute','lachs','fisch','speck','steak','würstchen','bratwurst','schnitzel','garnelen'],
+  wurstkaese:['wurst','schinken','salami','aufschnitt','käse','frischkäse','mozzarella','feta','gouda','parmesan','leberwurst'],
+  kuehl:['milch','joghurt','quark','butter','sahne','schmand','eier','ei','margarine','pudding','skyr','hafermilch'],
   tk:['tiefkühl','pizza','eis','pommes','tk'],
   nudeln:['nudeln','spaghetti','reis','mehl','zucker','backpulver','hefe','penne','couscous'],
   vorrat:['dose','konserve','bohnen','mais','passata','tomatenmark','brühe','öl','essig','senf','ketchup','mayo','gewürz','salz','pfeffer','linsen','soße','sauce'],
   fruehstueck:['müsli','haferflocken','marmelade','honig','nutella','kaffee','tee','cornflakes'],
   suess:['schokolade','chips','kekse','gummibärchen','nüsse','süßigkeiten','riegel','flips'],
-  getraenke:['wasser','saft','bier','wein','cola','limo','sprudel','mate','schorle'],
+  getraenke:['wasser','saft','bier','cola','limo','sprudel','mate','schorle','eistee'],
+  wein:['wein','rotwein','weißwein','rosé','sekt','prosecco','schnaps','wodka','gin','rum','whisky','likör'],
+  tier:['katzenfutter','hundefutter','katzenstreu','tierfutter','leckerli'],
+  blumen:['blumen','tulpen','rosen','strauß','topfpflanze','pflanze','kräutertopf'],
   drogerie:['zahnpasta','shampoo','duschgel','deo','seife','taschentücher','klopapier','toilettenpapier','zahnbürste','creme','rasier','watte','pflaster'],
   haushalt:['spülmittel','waschmittel','müllbeutel','schwamm','alufolie','frischhaltefolie','backpapier','batterien','küchenrolle','tabs','reiniger','kerzen']};
-const STORE_EMOJIS = ['🏪','🛒','🥬','🧺','🥖','🧴','🍷','🏬','⭐️','🔴','🟡','🔵','🟢'];
+// Typische Laufwege (Eingang → Kasse). Jede Filiale ist etwas anders, deshalb danach mit den Pfeilen anpassbar.
+const TEMPLATES = {
+  lidl:  { name: 'Lidl',  emoji: '🔵', order: ['obst','blumen','brot','fruehstueck','nudeln','vorrat','suess','getraenke','drogerie','haushalt','tier','aktion','fleisch','wurstkaese','kuehl','wein','tk','sonstiges'] },
+  rewe:  { name: 'Rewe',  emoji: '🔴', order: ['blumen','obst','fleisch','wurstkaese','kuehl','fruehstueck','nudeln','vorrat','suess','wein','tk','drogerie','haushalt','tier','aktion','getraenke','brot','sonstiges'] },
+  penny: { name: 'Penny', emoji: '🟡', order: ['obst','brot','blumen','aktion','nudeln','vorrat','fruehstueck','suess','drogerie','haushalt','tier','getraenke','wein','fleisch','wurstkaese','kuehl','tk','sonstiges'] }};
+const STORE_EMOJIS = ['🏪','🛒','🥬','🧺','🥖','🧴','🍷','🏬','⭐️','🔴','🟡','🔵','🟢','🟠','🟣'];
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 function fresh() {
@@ -152,6 +163,18 @@ function fresh() {
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { S = fresh(); }
+// Neue Standard-Gruppen auch in bestehende Listen übernehmen (vor „Sonstiges“)
+function addMissingCats() {
+  const missing = DEFAULT_CATS.filter(([k]) => !S.categories.some(c => c.key === k));
+  if (!missing.length) return;
+  const sorted = [...S.categories].sort((a,b) => a.order - b.order);
+  const fb = sorted.findIndex(c => c.key === FALLBACK);
+  const head = fb < 0 ? sorted : sorted.slice(0, fb), tail = fb < 0 ? [] : sorted.slice(fb);
+  const added = missing.map(([key,name,emoji]) => ({ key, name, emoji, order: 0 }));
+  [...head, ...added, ...tail].forEach((c,i) => c.order = i);
+  S.categories.push(...added); save();
+}
+addMissingCats();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -292,6 +315,9 @@ function renderSheet() {
           <button class="ib" type="button" data-smove="${s.uid}|1" ${i < st.length - 1 ? '' : 'disabled'} aria-label="nach unten">↓</button>
           <button class="ib" type="button" data-nav="store:${s.uid}" aria-label="Laufweg bearbeiten">›</button></div>`).join('')}
       </div>
+      <section><h2>Laden-Vorlage</h2><div class="sugg" style="padding-top:0">${Object.entries(TEMPLATES).map(([k,t]) =>
+        `<button class="chip" type="button" data-tpl="${k}">${t.emoji} ${t.name}</button>`).join('')}</div>
+      <p class="foot">Legt den Laden mit typischem Laufweg an. Danach mit › an deine Filiale anpassen.</p></section>
       <section><h2>Neuer Laden</h2><form class="add" id="storeForm"><input id="storeName" placeholder="z. B. REWE Hauptstraße" aria-label="Neuer Laden"><button class="plus" type="submit" aria-label="Anlegen">+</button></form>
       <p class="foot">Mit › legst du fest, in welcher Reihenfolge du durch den Laden läufst.</p></section>
       <section><div class="card">
@@ -357,9 +383,15 @@ document.addEventListener('click', e => {
   else if (d.cdel) { const c = cat(d.cdel); snapshot(`„${c.name}“ gelöscht`);
     S.categories = S.categories.filter(x => x.key !== d.cdel);
     S.items.forEach(i => { if (i.cat === d.cdel) i.cat = FALLBACK; }); save(); renderSheet(); }
+  else if (d.tpl) { const t = TEMPLATES[d.tpl]; const s = newStore(t.name, t.emoji, t.order); S.activeStore = s.uid; save(); openSheet({ v: 'store', id: s.uid }); render(); }
   else if (d.emoji) { store(view.id).emoji = d.emoji; save(); renderSheet(); }
   else if (d.act) act(d.act, t);
 });
+function newStore(name, emoji, order) {
+  const s = { uid: uid(), name, emoji, order: S.stores.length, catOrder: order.filter(k => cat(k)) };
+  S.stores.push(s); if (!S.activeStore) S.activeStore = s.uid; save(); renderSheet(); render();
+  return s;
+}
 function saveStoreName() {
   if (view?.v === 'store' && $('sName')) { const n = $('sName').value.trim(); if (n) store(view.id).name = n; }
 }
@@ -399,8 +431,8 @@ document.addEventListener('submit', e => {
     const n = $('storeName').value.trim(); if (!n) return;
     const l = n.toLowerCase();
     const emoji = /\bdm\b|rossmann|drogerie/.test(l) ? '🧴' : l.includes('bäcker') ? '🥖' : l.includes('getränke') ? '🍷' : l.includes('markt') ? '🥬' : '🏪';
-    const s = { uid: uid(), name: n, emoji, order: S.stores.length, catOrder: [] };
-    S.stores.push(s); if (!S.activeStore) S.activeStore = s.uid; save(); renderSheet(); render();
+    const tk = Object.keys(TEMPLATES).find(k => l.includes(k));
+    newStore(n, tk ? TEMPLATES[tk].emoji : emoji, tk ? TEMPLATES[tk].order : []);
   }
   if (e.target.id === 'catForm') {
     const n = $('catName').value.trim(); if (!n) return;

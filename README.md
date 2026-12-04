@@ -28,7 +28,7 @@ https://elitepole92.github.io/Tools/wichteln/admin.html
 Web-Version der Einkaufslisten-App zum Testen: https://elitepole92.github.io/Tools/einkaufsliste/
 
 - Artikel eintippen, auch mehrere auf einmal („Milch, Brot und 6 Eier“, „2 kg Äpfel“). Warengruppe wird erraten und gemerkt, Vorschläge aus bisherigen Einkäufen.
-- Läden mit eigenem Laufweg (Reihenfolge der Warengruppen). Die Liste sortiert sich nach dem gewählten Laden, oben die Route mit den Stationen.
+- Läden mit eigenem Laufweg (Reihenfolge der Warengruppen), Vorlagen mit typischem Laufweg für Lidl, Rewe und Penny. Die Liste sortiert sich nach dem gewählten Laden, oben die Route mit den Stationen.
 - Abhaken („Im Wagen“), Abgehakte entfernen, Einträge bearbeiten/löschen, Rückgängig.
 - Warengruppen umbenennen, sortieren, anlegen, löschen.
 - Speicher: nur lokal im Browser (`localStorage`, Schlüssel `einkaufsliste.v1`), kein Abgleich zwischen Geräten. Übertragen per „Daten sichern“ (Text kopieren/einfügen).
