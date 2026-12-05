@@ -50,13 +50,25 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02e
 section{margin-top:22px}
 h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px 14px;display:flex;gap:6px;align-items:center}
 .card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.05)}
-.row{display:flex;align-items:center;gap:4px;min-height:52px;border-top:1px solid var(--line)}
+.row{position:relative;overflow:hidden;border-top:1px solid var(--line);touch-action:pan-y}
 .row:first-child{border-top:0}
+.slide{position:relative;z-index:1;display:flex;align-items:center;gap:4px;min-height:52px;background:var(--card);transition:transform .2s ease}
+.swiping .slide{transition:none}
+.delbg{position:absolute;inset:0;display:flex;justify-content:flex-end;background:var(--red)}
+.delbg button{border:0;background:none;color:#fff;font-weight:600;font-size:16px;padding:0 22px;min-width:96px}
+.grip{flex:none;width:48px;height:52px;border:0;background:none;color:var(--muted);font-size:20px;touch-action:none;cursor:grab;display:grid;place-items:center}
+.grip svg{width:20px;height:14px}
+.row.drag{z-index:5;overflow:visible;border-top-color:transparent}
+.row.drag .slide{box-shadow:0 10px 24px rgb(0 0 0/.22);border-radius:12px;transform:scale(1.03)}
+body.dragging{user-select:none;-webkit-user-select:none}
+body.dragging .card{overflow:visible}
+.card.target{outline:2px dashed var(--blue);outline-offset:-2px}
 .tick{flex:none;width:52px;height:52px;border:0;background:none;display:grid;place-items:center}
 .tick i{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;transition:background .15s,border-color .15s}
 .done .tick i{background:var(--green);border-color:var(--green)}
 .done .tick i::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
-.body{flex:1;border:0;background:none;text-align:left;padding:10px 14px 10px 0;min-height:52px}
+.body{flex:1;border:0;background:none;text-align:left;padding:10px 6px 10px 0;min-height:52px;-webkit-touch-callout:none}
+.done .body{padding-right:14px}
 .body small{display:block;font-size:14px;color:var(--muted)}
 .qty{color:var(--muted);font-size:15px;margin-left:6px;white-space:nowrap}
 .done .name{text-decoration:line-through;color:var(--muted)}
@@ -246,7 +258,7 @@ function render() {
   const st = activeStore();
   $('title').textContent = st ? st.name : 'Einkaufsliste';
   $('storeBtn').textContent = st ? `${st.emoji} Laden ändern` : '🏪 Laden wählen';
-  const open = S.items.filter(i => !i.done).sort((a,b) => a.created - b.created);
+  const open = S.items.filter(i => !i.done).sort((a,b) => (a.pos ?? a.created) - (b.pos ?? b.created));
   const done = S.items.filter(i => i.done).sort((a,b) => b.doneAt - a.doneAt);
   const groups = [];
   for (const c of orderedCats(st)) {
@@ -262,13 +274,18 @@ function render() {
     `<button class="stop" type="button" data-go="${esc(g.c.key)}" title="${esc(g.c.name)}"><b>${esc(g.c.emoji)}</b><span>${g.its.length}</span></button>`).join('') : '';
   $('route').style.display = groups.length > 1 ? '' : 'none';
 
-  const row = i => `<div class="row${i.done ? ' done' : ''}">
+  const grip = '<svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 1h18M1 7h18M1 13h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const row = i => `<div class="row${i.done ? ' done' : ''}" data-id="${i.id}">
+      <div class="delbg"><button type="button" data-del="${i.id}" tabindex="-1">Löschen</button></div>
+      <div class="slide">
       <button class="tick" type="button" data-tick="${i.id}" aria-label="${i.done ? 'Zurück auf die Liste' : 'Abhaken'}: ${esc(i.name)}"><i></i></button>
       <button class="body" type="button" data-edit="${i.id}"><span class="name">${esc(i.name)}</span>${i.qty ? `<span class="qty">${esc(i.qty)}</span>` : ''}${i.note ? `<small>${esc(i.note)}</small>` : ''}</button>
+      ${i.done ? '' : `<button class="grip" type="button" data-grip="${i.id}" aria-label="Verschieben: ${esc(i.name)}">${grip}</button>`}
+      </div>
     </div>`;
   let h = '';
   if (!open.length) h += `<section><div class="card"><div class="empty">${done.length ? 'Alles im Wagen. 🎉' : 'Die Liste ist leer. Oben eintippen, z. B. „Milch, Brot und 6 Eier“.'}</div></div></section>`;
-  h += groups.map(g => `<section id="g-${esc(g.c.key)}"><h2>${esc(g.c.emoji)} ${esc(g.c.name)}</h2><div class="card">${g.its.map(row).join('')}</div></section>`).join('');
+  h += groups.map(g => `<section id="g-${esc(g.c.key)}"><h2>${esc(g.c.emoji)} ${esc(g.c.name)}</h2><div class="card" data-cat="${esc(g.c.key)}">${g.its.map(row).join('')}</div></section>`).join('');
   if (done.length) h += `<section><h2>Im Wagen (${done.length})</h2><div class="card">${done.map(row).join('')}
       <button class="link red" type="button" data-act="clearDone">Abgehakte entfernen</button></div></section>`;
   $('list').innerHTML = h;
@@ -366,7 +383,10 @@ function renderSheet() {
 function move(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return arr; [arr[i], arr[j]] = [arr[j], arr[i]]; return arr; }
 
 document.addEventListener('click', e => {
+  if (Date.now() < blockClick) { e.preventDefault(); e.stopPropagation(); return; }
   const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.del) { deleteItem(t.dataset.del); return; }
+  if (openRow && !t.closest('.row.open')) closeOpenRow();
   const d = t.dataset;
   if (d.tick) { const it = S.items.find(i => i.id === d.tick); it.done = !it.done; it.doneAt = it.done ? Date.now() : 0; save(); render(); }
   else if (d.edit) openSheet({ v: 'item', id: d.edit });
@@ -454,6 +474,101 @@ try { const p = new URLSearchParams(location.search).get('add');
 
 // Offline-Betrieb, wo erlaubt (nicht in jeder Vorschau)
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
+
+// ---------- Wischen zum Löschen & Ziehen zum Verschieben ----------
+let blockClick = 0, openRow = null, gesture = null;
+const OPEN_W = 96;
+function setX(row, x) { row.querySelector('.slide').style.transform = x ? `translateX(${x}px)` : ''; }
+function closeOpenRow() { if (openRow) { setX(openRow, 0); openRow.classList.remove('open'); openRow = null; } }
+function deleteItem(id) {
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  snapshot(`„${it.name}“ gelöscht`); S.items = S.items.filter(i => i.id !== id);
+  openRow = null; save(); render();
+}
+$('list').addEventListener('pointerdown', e => {
+  const row = e.target.closest('.row'); if (!row || e.button > 0) return;
+  if (e.target.closest('.delbg')) return;
+  if (e.target.closest('.grip')) return startDrag(e, row);
+  gesture = { type: 'swipe?', row, x0: e.clientX, y0: e.clientY, base: row === openRow ? -OPEN_W : 0, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!gesture || e.pointerId !== gesture.id) return;
+  if (gesture.type === 'drag') return moveDrag(e);
+  const dx = e.clientX - gesture.x0, dy = e.clientY - gesture.y0;
+  if (gesture.type === 'swipe?') {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { gesture = null; return; }   // senkrecht = scrollen
+    if (Math.abs(dx) < 10) return;
+    gesture.type = 'swipe'; if (openRow && openRow !== gesture.row) closeOpenRow();
+    gesture.row.classList.add('swiping'); try { gesture.row.setPointerCapture(e.pointerId); } catch {}
+  }
+  gesture.dx = Math.min(0, gesture.base + dx);
+  setX(gesture.row, gesture.dx);
+});
+function endGesture(e) {
+  if (!gesture || e.pointerId !== gesture.id) return;
+  const g = gesture; gesture = null;
+  if (g.type === 'drag') return endDrag();
+  if (g.type !== 'swipe') return;
+  blockClick = Date.now() + 350;
+  g.row.classList.remove('swiping');
+  const w = g.row.offsetWidth, x = g.dx || 0;
+  if (e.type !== 'pointercancel' && x < -w * 0.5) {           // weit gewischt: direkt löschen
+    setX(g.row, -w); setTimeout(() => deleteItem(g.row.dataset.id), 160);
+  } else if (x < -OPEN_W / 2) { setX(g.row, -OPEN_W); g.row.classList.add('open'); openRow = g.row; }
+  else { setX(g.row, 0); g.row.classList.remove('open'); if (openRow === g.row) openRow = null; }
+}
+document.addEventListener('pointerup', endGesture);
+document.addEventListener('pointercancel', endGesture);
+
+let scrollTimer = null;
+function startDrag(e, row) {
+  e.preventDefault(); closeOpenRow();
+  gesture = { type: 'drag', row, id: e.pointerId, y: e.clientY, x: e.clientX };
+  try { row.querySelector('.grip').setPointerCapture(e.pointerId); } catch {}
+  row.classList.add('drag'); document.body.classList.add('dragging');
+  navigator.vibrate?.(10);
+  const tick = () => {                                       // am Rand automatisch scrollen
+    if (!gesture || gesture.type !== 'drag') return;
+    const y = gesture.y, H = innerHeight;
+    const v = y < 90 ? -Math.ceil((90 - y) / 6) : y > H - 90 ? Math.ceil((y - (H - 90)) / 6) : 0;
+    if (v) { scrollBy(0, v); placeDrag(); }
+    scrollTimer = requestAnimationFrame(tick);
+  };
+  scrollTimer = requestAnimationFrame(tick);
+}
+function moveDrag(e) { gesture.y = e.clientY; gesture.x = e.clientX; placeDrag(); }
+function placeDrag() {
+  const g = gesture, row = g.row;
+  row.style.pointerEvents = 'none';
+  const el = document.elementFromPoint(Math.min(Math.max(g.x, 20), innerWidth - 20), g.y);
+  row.style.pointerEvents = '';
+  document.querySelectorAll('.card.target').forEach(c => c.classList.remove('target'));
+  if (!el) return;
+  const over = el.closest('.row');
+  const card = el.closest('section')?.querySelector('.card[data-cat]');
+  if (over && over !== row && !over.classList.contains('done') && over.parentElement.dataset.cat) {
+    const r = over.getBoundingClientRect();
+    over.parentElement.insertBefore(row, g.y < r.top + r.height / 2 ? over : over.nextSibling);
+  } else if (!over && card && card !== row.parentElement) {
+    const first = card.firstElementChild, r = card.getBoundingClientRect();
+    card.insertBefore(row, g.y < r.top + r.height / 2 ? first : null);
+  }
+  row.parentElement.classList.add('target');
+}
+function endDrag() {
+  cancelAnimationFrame(scrollTimer);
+  document.body.classList.remove('dragging');
+  document.querySelectorAll('.card.target').forEach(c => c.classList.remove('target'));
+  blockClick = Date.now() + 300;
+  document.querySelectorAll('#list .card[data-cat]').forEach(card => {
+    [...card.querySelectorAll(':scope > .row:not(.done)')].forEach((r, i) => {
+      const it = S.items.find(x => x.id === r.dataset.id); if (!it) return;
+      it.pos = i;
+      if (card.dataset.cat !== '_ohne' && it.cat !== card.dataset.cat) { it.cat = card.dataset.cat; learn(it); }
+    });
+  });
+  save(); render();
+}
 
 render();
 }
