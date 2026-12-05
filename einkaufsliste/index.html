@@ -50,28 +50,36 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02e
 section{margin-top:22px}
 h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px 14px;display:flex;gap:6px;align-items:center}
 .card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.05)}
-.row{position:relative;overflow:hidden;border-top:1px solid var(--line);touch-action:pan-y}
+.row{position:relative;overflow:hidden;border-top:1px solid var(--line);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .row:first-child{border-top:0}
-.slide{position:relative;z-index:1;display:flex;align-items:center;gap:4px;min-height:52px;background:var(--card);transition:transform .2s ease}
-.swiping .slide{transition:none}
-.delbg{position:absolute;inset:0;display:flex;justify-content:flex-end;background:var(--red)}
-.delbg button{border:0;background:none;color:#fff;font-weight:600;font-size:16px;padding:0 22px;min-width:96px}
-.grip{flex:none;width:48px;height:52px;border:0;background:none;color:var(--muted);font-size:20px;touch-action:none;cursor:grab;display:grid;place-items:center}
+.slide{position:relative;z-index:1;display:flex;align-items:center;gap:4px;min-height:52px;background:var(--card);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+.delbg{position:absolute;inset:0;display:none;justify-content:flex-end;background:var(--red)}
+.sw .delbg{display:flex}
+.delbg button{border:0;background:none;color:#fff;font-weight:600;font-size:16px;padding:0 20px;min-width:88px}
+.grip{flex:none;width:48px;height:52px;border:0;background:none;color:var(--muted);touch-action:none;cursor:grab;display:grid;place-items:center}
 .grip svg{width:20px;height:14px}
-.row.drag{z-index:5;overflow:visible;border-top-color:transparent}
-.row.drag .slide{box-shadow:0 10px 24px rgb(0 0 0/.22);border-radius:12px;transform:scale(1.03)}
-body.dragging{user-select:none;-webkit-user-select:none}
-body.dragging .card{overflow:visible}
-.card.target{outline:2px dashed var(--blue);outline-offset:-2px}
-.tick{flex:none;width:52px;height:52px;border:0;background:none;display:grid;place-items:center}
-.tick i{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ph{background:light-dark(#e9edf5,#26262a);border-top:1px solid var(--line)}
+.ph:first-child{border-top:0}
+.row.drag{z-index:50;border:0;overflow:visible;pointer-events:none}
+.row.drag .slide{border-radius:12px;box-shadow:0 14px 30px rgb(0 0 0/.25);transform:scale(1.035);transition:transform .15s ease,box-shadow .15s}
+.row.drop .slide{transform:none;box-shadow:0 2px 6px rgb(0 0 0/.1)}
+body.dragging{cursor:grabbing}
+button{touch-action:manipulation}
+.body:active,.tick:active{background:light-dark(#f3f4f7,#242426)}
+.tick{flex:none;width:52px;height:52px;border:0;background:none;display:grid;place-items:center;border-radius:12px}
+.tick i{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;transition:background .2s,border-color .2s}
 .done .tick i{background:var(--green);border-color:var(--green)}
 .done .tick i::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
-.body{flex:1;border:0;background:none;text-align:left;padding:10px 6px 10px 0;min-height:52px;-webkit-touch-callout:none}
+.pop.done .tick i{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.pop.done .tick i::after{animation:draw .25s ease-out}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes draw{from{opacity:0;transform:translate(0,-1px) rotate(45deg) scale(.4)}}
+.body{flex:1;border:0;background:none;text-align:left;padding:10px 6px 10px 0;min-height:52px;-webkit-touch-callout:none;border-radius:12px}
 .done .body{padding-right:14px}
 .body small{display:block;font-size:14px;color:var(--muted)}
 .qty{color:var(--muted);font-size:15px;margin-left:6px;white-space:nowrap}
-.done .name{text-decoration:line-through;color:var(--muted)}
+.name{background:linear-gradient(currentColor,currentColor) 0 58%/0 1.5px no-repeat;transition:background-size .28s ease,color .28s}
+.done .name{background-size:100% 1.5px;color:var(--muted)}
 .empty{padding:22px 16px;color:var(--muted);text-align:center}
 .link{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--blue);text-align:left;padding:14px 16px;font-size:17px;min-height:50px}
 .link.red{color:var(--red)}
@@ -110,7 +118,7 @@ textarea{width:100%;min-height:150px;border:0;background:none;padding:12px 14px;
   padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;font-size:15px;z-index:20;transition:transform .2s,visibility .2s;visibility:hidden;box-shadow:0 6px 20px rgb(0 0 0/.25);white-space:nowrap}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast button{border:0;background:#2c2c2e;color:#8fb4ff;border-radius:999px;padding:8px 14px;font-weight:600;min-height:38px}
-@media (prefers-reduced-motion:reduce){.sheet,.toast,.tick i{transition:none}}
+@media (prefers-reduced-motion:reduce){.sheet,.toast,.tick i,.slide,.name{transition:none}.pop .tick i,.pop .tick i::after{animation:none}}
 @media (max-width:380px){h1{font-size:28px}}
 </style>
 </head>
@@ -166,6 +174,26 @@ const TEMPLATES = {
   lidl:  { name: 'Lidl',  emoji: '🔵', order: ['obst','blumen','brot','fruehstueck','nudeln','vorrat','suess','getraenke','drogerie','haushalt','tier','aktion','fleisch','wurstkaese','kuehl','wein','tk','sonstiges'] },
   rewe:  { name: 'Rewe',  emoji: '🔴', order: ['blumen','obst','fleisch','wurstkaese','kuehl','fruehstueck','nudeln','vorrat','suess','wein','tk','drogerie','haushalt','tier','aktion','getraenke','brot','sonstiges'] },
   penny: { name: 'Penny', emoji: '🟡', order: ['obst','brot','blumen','aktion','nudeln','vorrat','fruehstueck','suess','drogerie','haushalt','tier','getraenke','wein','fleisch','wurstkaese','kuehl','tk','sonstiges'] }};
+// Gängige Artikel für die Autovervollständigung, mit passender Gruppe
+const COMMON_RAW = {
+  obst: 'Äpfel,Bananen,Birnen,Orangen,Mandarinen,Clementinen,Zitronen,Limetten,Weintrauben,Erdbeeren,Himbeeren,Heidelbeeren,Kiwis,Mango,Ananas,Melone,Wassermelone,Nektarinen,Pfirsiche,Pflaumen,Avocado,Tomaten,Cherrytomaten,Gurke,Salat,Eisbergsalat,Feldsalat,Rucola,Spinat,Paprika,Zwiebeln,Rote Zwiebeln,Frühlingszwiebeln,Knoblauch,Kartoffeln,Süßkartoffeln,Karotten,Möhren,Zucchini,Aubergine,Brokkoli,Blumenkohl,Kohlrabi,Lauch,Sellerie,Champignons,Pilze,Ingwer,Petersilie,Schnittlauch,Basilikum,Radieschen,Mais,Kürbis,Rotkohl,Weißkohl,Spargel',
+  blumen: 'Blumen,Tulpen,Rosen,Blumenstrauß,Topfpflanze,Kräutertopf',
+  brot: 'Brot,Vollkornbrot,Brötchen,Toastbrot,Baguette,Croissants,Laugenbrezel,Brezeln,Kuchen,Knäckebrot,Wraps,Tortillas,Aufbackbrötchen',
+  kuehl: 'Milch,Hafermilch,H-Milch,Butter,Margarine,Joghurt,Naturjoghurt,Quark,Skyr,Sahne,Schlagsahne,Saure Sahne,Schmand,Crème fraîche,Eier,Pudding,Kefir,Buttermilch,Tofu,Hummus,Frische Nudeln,Gnocchi,Pizzateig,Blätterteig',
+  wurstkaese: 'Käse,Gouda,Emmentaler,Parmesan,Mozzarella,Feta,Frischkäse,Hirtenkäse,Camembert,Reibekäse,Scheibenkäse,Wurst,Aufschnitt,Salami,Schinken,Kochschinken,Leberwurst,Fleischwurst,Mortadella,Würstchen,Wiener Würstchen',
+  fleisch: 'Hackfleisch,Rinderhack,Hähnchenbrust,Hähnchenschenkel,Putenbrust,Schnitzel,Steak,Bratwurst,Speck,Gyros,Lachs,Fischstäbchen,Thunfisch,Garnelen,Forelle',
+  tk: 'Pizza,Tiefkühlpizza,Pommes,Eis,Rahmspinat,Erbsen,TK-Gemüse,Kräuter TK,Beeren TK,Fischstäbchen TK,Eiswürfel',
+  nudeln: 'Nudeln,Spaghetti,Penne,Fusilli,Lasagneplatten,Reis,Basmatireis,Couscous,Bulgur,Mehl,Zucker,Puderzucker,Backpulver,Hefe,Vanillezucker,Haferflocken,Grieß,Speisestärke',
+  vorrat: 'Passierte Tomaten,Tomatenmark,Dosentomaten,Kidneybohnen,Kichererbsen,Linsen,Mais Dose,Thunfisch Dose,Gemüsebrühe,Olivenöl,Sonnenblumenöl,Essig,Balsamico,Senf,Ketchup,Mayonnaise,Salz,Pfeffer,Paprikapulver,Sojasoße,Pesto,Tomatensoße,Kokosmilch,Brühe',
+  fruehstueck: 'Müsli,Cornflakes,Marmelade,Honig,Nutella,Erdnussbutter,Kaffee,Kaffeebohnen,Kaffeepads,Tee,Kakao',
+  suess: 'Schokolade,Chips,Kekse,Gummibärchen,Nüsse,Erdnüsse,Salzstangen,Popcorn,Müsliriegel,Kaugummi,Studentenfutter,Cracker',
+  getraenke: 'Wasser,Mineralwasser,Sprudel,Apfelsaft,Orangensaft,Saft,Cola,Cola Zero,Limo,Eistee,Apfelschorle,Bier,Alkoholfreies Bier,Radler,Club-Mate,Energy Drink',
+  wein: 'Rotwein,Weißwein,Rosé,Sekt,Prosecco,Gin,Wodka,Rum,Whisky,Likör',
+  drogerie: 'Zahnpasta,Zahnbürste,Zahnseide,Shampoo,Spülung,Duschgel,Deo,Seife,Handseife,Toilettenpapier,Klopapier,Taschentücher,Wattepads,Wattestäbchen,Rasierer,Rasierschaum,Sonnencreme,Creme,Pflaster,Tampons,Binden,Windeln,Feuchttücher',
+  haushalt: 'Spülmittel,Spülmaschinentabs,Waschmittel,Weichspüler,Müllbeutel,Küchenrolle,Alufolie,Frischhaltefolie,Backpapier,Gefrierbeutel,Schwämme,Allzweckreiniger,Glasreiniger,Batterien,Kerzen,Teelichter,Glühbirne',
+  tier: 'Katzenfutter,Hundefutter,Katzenstreu,Leckerli,Vogelfutter'};
+const COMMON = Object.entries(COMMON_RAW).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat, count: 0 })));
+const commonCat = lower => COMMON.find(c => c.name.toLowerCase() === lower)?.cat;
 const STORE_EMOJIS = ['🏪','🛒','🥬','🧺','🥖','🧴','🍷','🏬','⭐️','🔴','🟡','🔵','🟢','🟠','🟣'];
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -232,7 +260,7 @@ function addItem(text) {
   const open = S.items.find(i => !i.done && i.name.toLowerCase() === lower);
   if (open) { if (qty) open.qty = qty; return; }
   const art = S.articles.find(a => a.name.toLowerCase() === lower);
-  const key = art?.cat && cat(art.cat) ? art.cat : guessCategory(lower);
+  const key = art?.cat && cat(art.cat) ? art.cat : (cat(commonCat(lower)) ? commonCat(lower) : guessCategory(lower));
   S.items.push({ id: uid(), name: art?.name || cap(name), qty, note: '', done: false, created: Date.now(), doneAt: 0, cat: key });
   if (art) { art.count++; art.last = Date.now(); }
   else S.articles.push({ name: cap(name), count: 1, last: Date.now(), cat: key });
@@ -286,17 +314,40 @@ function render() {
   let h = '';
   if (!open.length) h += `<section><div class="card"><div class="empty">${done.length ? 'Alles im Wagen. 🎉' : 'Die Liste ist leer. Oben eintippen, z. B. „Milch, Brot und 6 Eier“.'}</div></div></section>`;
   h += groups.map(g => `<section id="g-${esc(g.c.key)}"><h2>${esc(g.c.emoji)} ${esc(g.c.name)}</h2><div class="card" data-cat="${esc(g.c.key)}">${g.its.map(row).join('')}</div></section>`).join('');
-  if (done.length) h += `<section><h2>Im Wagen (${done.length})</h2><div class="card">${done.map(row).join('')}
+  if (done.length) h += `<section><h2>Im Wagen (${done.length})</h2><div class="card" data-done="1">${done.map(row).join('')}
       <button class="link red" type="button" data-act="clearDone">Abgehakte entfernen</button></div></section>`;
   $('list').innerHTML = h;
   renderSugg();
 }
+// Letzten Teil der Eingabe finden ("Milch, 2 But" → Kopf "Milch, ", Menge "2", Suchwort "But")
+function lastPart() {
+  const v = $('addInput').value;
+  const m = v.match(/^(.*(?:,|;|\n|\sund\s|\ssowie\s))?(.*)$/is);
+  const head = m[1] || '', last = m[2].trimStart();
+  const [qty, name] = parseQuantity(last);
+  return { head, qty, q: name.trim().toLowerCase() };
+}
+function suggestions() {
+  const { q } = lastPart(); if (q.length < 2) return [];
+  const own = new Set(S.articles.map(a => a.name.toLowerCase()));
+  const pool = [...S.articles.map(a => ({ ...a, own: true })), ...COMMON.filter(c => !own.has(c.name.toLowerCase()))];
+  const onList = new Set(S.items.filter(i => !i.done).map(i => i.name.toLowerCase()));
+  const score = a => { const n = a.name.toLowerCase();
+    if (n === q || onList.has(n)) return -1;
+    const pre = n.startsWith(q) ? 2 : n.split(/[\s-]/).some(w => w.startsWith(q)) ? 1 : n.includes(q) && q.length >= 3 ? 0 : -1;
+    return pre < 0 ? -1 : (pre + 1) * 1000 + (a.own ? 500 + Math.min(a.count, 400) : 0) - n.length; };
+  return pool.map(a => [score(a), a]).filter(([sc]) => sc >= 0).sort((a,b) => b[0] - a[0]).slice(0, 6).map(([, a]) => a);
+}
 function renderSugg() {
-  const q = $('addInput').value.trim().toLowerCase();
-  const list = q.length < 2 ? [] : S.articles.filter(a => a.name.toLowerCase().startsWith(q) && a.name.toLowerCase() !== q)
-    .sort((a,b) => b.count - a.count).slice(0, 4);
-  $('sugg').innerHTML = list.map(a => `<button class="chip" type="button" data-sugg="${esc(a.name)}">${esc(a.name)}</button>`).join('');
+  const list = suggestions();
+  $('sugg').innerHTML = list.map(a => `<button class="chip" type="button" data-sugg="${esc(a.name)}" data-scat="${esc(a.cat || '')}">${esc(cat(a.cat)?.emoji || '🛒')} ${esc(a.name)}</button>`).join('');
   $('sugg').style.display = list.length ? '' : 'none';
+}
+function pickSuggestion(name) {
+  const { head, qty } = lastPart();
+  $('addInput').value = '';
+  addItems(head + (qty ? qty + ' ' : '') + name);
+  $('addInput').focus();
 }
 
 // ---------- Blätter ----------
@@ -383,14 +434,15 @@ function renderSheet() {
 function move(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return arr; [arr[i], arr[j]] = [arr[j], arr[i]]; return arr; }
 
 document.addEventListener('click', e => {
+  if (hapEl && hapEl.contains(e.target)) return;
   if (Date.now() < blockClick) { e.preventDefault(); e.stopPropagation(); return; }
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.del) { deleteItem(t.dataset.del); return; }
+  if (t.dataset.del) { deleteItem(t.dataset.del, t.closest('.row')); return; }
   if (openRow && !t.closest('.row.open')) closeOpenRow();
   const d = t.dataset;
-  if (d.tick) { const it = S.items.find(i => i.id === d.tick); it.done = !it.done; it.doneAt = it.done ? Date.now() : 0; save(); render(); }
+  if (d.tick) toggleItem(d.tick, t.closest('.row'));
   else if (d.edit) openSheet({ v: 'item', id: d.edit });
-  else if (d.sugg) { $('addInput').value = ''; addItems(d.sugg); $('addInput').focus(); }
+  else if (d.sugg) pickSuggestion(d.sugg);
   else if (d.go) document.getElementById('g-' + d.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   else if (d.nav) { const [v, id] = d.nav.split(':'); saveStoreName(); openSheet({ v, id }); $('sheet').scrollTop = 0; }
   else if (d.pick !== undefined) { S.activeStore = d.pick; save(); renderSheet(); render(); }
@@ -475,99 +527,177 @@ try { const p = new URLSearchParams(location.search).get('add');
 // Offline-Betrieb, wo erlaubt (nicht in jeder Vorschau)
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
 
-// ---------- Wischen zum Löschen & Ziehen zum Verschieben ----------
-let blockClick = 0, openRow = null, gesture = null;
-const OPEN_W = 96;
-function setX(row, x) { row.querySelector('.slide').style.transform = x ? `translateX(${x}px)` : ''; }
+// ---------- Gesten: Abhaken, Wischen zum Löschen, Ziehen zum Verschieben ----------
+const L = $('list');
+let blockClick = 0, openRow = null, G = null, tickTimer = 0, scrollRAF = 0;
+const OPEN_W = 88;
+function setX(row, x, anim = true) {
+  const s = row.querySelector('.slide');
+  s.style.transition = anim ? '' : 'none';
+  s.style.transform = x ? `translateX(${x}px)` : '';
+  if (x) row.classList.add('sw');
+  else setTimeout(() => { if (!s.style.transform) row.classList.remove('sw'); }, anim ? 300 : 0);
+}
 function closeOpenRow() { if (openRow) { setX(openRow, 0); openRow.classList.remove('open'); openRow = null; } }
-function deleteItem(id) {
-  const it = S.items.find(i => i.id === id); if (!it) return;
-  snapshot(`„${it.name}“ gelöscht`); S.items = S.items.filter(i => i.id !== id);
-  openRow = null; save(); render();
-}
-$('list').addEventListener('pointerdown', e => {
-  const row = e.target.closest('.row'); if (!row || e.button > 0) return;
-  if (e.target.closest('.delbg')) return;
-  if (e.target.closest('.grip')) return startDrag(e, row);
-  gesture = { type: 'swipe?', row, x0: e.clientX, y0: e.clientY, base: row === openRow ? -OPEN_W : 0, id: e.pointerId };
-});
-document.addEventListener('pointermove', e => {
-  if (!gesture || e.pointerId !== gesture.id) return;
-  if (gesture.type === 'drag') return moveDrag(e);
-  const dx = e.clientX - gesture.x0, dy = e.clientY - gesture.y0;
-  if (gesture.type === 'swipe?') {
-    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { gesture = null; return; }   // senkrecht = scrollen
-    if (Math.abs(dx) < 10) return;
-    gesture.type = 'swipe'; if (openRow && openRow !== gesture.row) closeOpenRow();
-    gesture.row.classList.add('swiping'); try { gesture.row.setPointerCapture(e.pointerId); } catch {}
-  }
-  gesture.dx = Math.min(0, gesture.base + dx);
-  setX(gesture.row, gesture.dx);
-});
-function endGesture(e) {
-  if (!gesture || e.pointerId !== gesture.id) return;
-  const g = gesture; gesture = null;
-  if (g.type === 'drag') return endDrag();
-  if (g.type !== 'swipe') return;
-  blockClick = Date.now() + 350;
-  g.row.classList.remove('swiping');
-  const w = g.row.offsetWidth, x = g.dx || 0;
-  if (e.type !== 'pointercancel' && x < -w * 0.5) {           // weit gewischt: direkt löschen
-    setX(g.row, -w); setTimeout(() => deleteItem(g.row.dataset.id), 160);
-  } else if (x < -OPEN_W / 2) { setX(g.row, -OPEN_W); g.row.classList.add('open'); openRow = g.row; }
-  else { setX(g.row, 0); g.row.classList.remove('open'); if (openRow === g.row) openRow = null; }
-}
-document.addEventListener('pointerup', endGesture);
-document.addEventListener('pointercancel', endGesture);
 
-let scrollTimer = null;
-function startDrag(e, row) {
-  e.preventDefault(); closeOpenRow();
-  gesture = { type: 'drag', row, id: e.pointerId, y: e.clientY, x: e.clientX };
-  try { row.querySelector('.grip').setPointerCapture(e.pointerId); } catch {}
-  row.classList.add('drag'); document.body.classList.add('dragging');
-  navigator.vibrate?.(10);
-  const tick = () => {                                       // am Rand automatisch scrollen
-    if (!gesture || gesture.type !== 'drag') return;
-    const y = gesture.y, H = innerHeight;
-    const v = y < 90 ? -Math.ceil((90 - y) / 6) : y > H - 90 ? Math.ceil((y - (H - 90)) / 6) : 0;
-    if (v) { scrollBy(0, v); placeDrag(); }
-    scrollTimer = requestAnimationFrame(tick);
-  };
-  scrollTimer = requestAnimationFrame(tick);
+// Haptik: Android per Vibration, iPhone (ab iOS 18) über einen unsichtbaren Schalter
+const hapEl = (() => { try { const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true');
+  l.style.cssText = 'position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';
+  l.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(l); return l; } catch { return null; } })();
+function haptic() {
+  try { if (navigator.vibrate) navigator.vibrate(8); else hapEl?.click(); } catch {}
 }
-function moveDrag(e) { gesture.y = e.clientY; gesture.x = e.clientX; placeDrag(); }
-function placeDrag() {
-  const g = gesture, row = g.row;
-  row.style.pointerEvents = 'none';
-  const el = document.elementFromPoint(Math.min(Math.max(g.x, 20), innerWidth - 20), g.y);
-  row.style.pointerEvents = '';
-  document.querySelectorAll('.card.target').forEach(c => c.classList.remove('target'));
-  if (!el) return;
-  const over = el.closest('.row');
-  const card = el.closest('section')?.querySelector('.card[data-cat]');
-  if (over && over !== row && !over.classList.contains('done') && over.parentElement.dataset.cat) {
-    const r = over.getBoundingClientRect();
-    over.parentElement.insertBefore(row, g.y < r.top + r.height / 2 ? over : over.nextSibling);
-  } else if (!over && card && card !== row.parentElement) {
-    const first = card.firstElementChild, r = card.getBoundingClientRect();
-    card.insertBefore(row, g.y < r.top + r.height / 2 ? first : null);
+
+function collapse(row) {
+  const h = row.offsetHeight;
+  row.style.height = h + 'px'; row.offsetHeight;
+  row.style.transition = 'height .22s ease, opacity .18s ease';
+  row.style.height = '0px'; row.style.opacity = '0';
+}
+function deleteItem(id, row) {
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  snapshot(`„${it.name}“ gelöscht`); S.items = S.items.filter(i => i.id !== id); save();
+  if (openRow === row) openRow = null;
+  if (row && row.isConnected) { collapse(row); setTimeout(render, 230); } else render();
+}
+
+// Abhaken: Haken animiert sofort, umsortiert wird erst nach einer kurzen Pause (mehrere schnell hintereinander gehen)
+function toggleItem(id, row) {
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  it.done = !it.done; it.doneAt = it.done ? Date.now() : 0; save(); haptic();
+  row.classList.toggle('done', it.done);
+  row.classList.remove('pop'); row.offsetWidth; row.classList.add('pop');
+  clearTimeout(tickTimer); tickTimer = setTimeout(settleTicks, 700);
+}
+function settleTicks() {
+  if (G) { tickTimer = setTimeout(settleTicks, 300); return; }
+  const moving = [...L.querySelectorAll('.row')].filter(r => r.classList.contains('done') !== !!r.closest('[data-done]'));
+  if (!moving.length) return;
+  moving.forEach(collapse); setTimeout(render, 230);
+}
+
+// Eingabe vereinheitlicht: Finger (Touch-Events, zuverlässig auf dem iPhone) und Maus
+L.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e, e.touches[0], 'touch'); else G = null; }, { passive: false });
+L.addEventListener('touchmove', e => { if (G?.src === 'touch') { const p = [...e.touches].find(t => t.identifier === G.tid); if (p) move(e, p); } }, { passive: false });
+L.addEventListener('touchend', e => { if (G?.src === 'touch') end(false); });
+L.addEventListener('touchcancel', e => { if (G?.src === 'touch') end(true); });
+L.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && e.button === 0) start(e, e, 'mouse'); });
+document.addEventListener('pointermove', e => { if (G?.src === 'mouse' && e.pointerType !== 'touch') move(e, e); });
+document.addEventListener('pointerup', e => { if (G?.src === 'mouse' && e.pointerType !== 'touch') end(false); });
+
+function start(e, p, src) {
+  const row = e.target.closest('.row');
+  if (!row || e.target.closest('.delbg')) return;
+  const base = { src, tid: p.identifier, row, x0: p.clientX, y0: p.clientY, lx: p.clientX, lt: performance.now(), vx: 0 };
+  if (openRow && openRow !== row) { closeOpenRow(); G = { ...base, type: 'closing' }; return; }
+  if (e.target.closest('.grip')) { e.preventDefault(); G = { ...base, type: 'drag' }; return startDrag(p); }
+  G = { ...base, type: 'pending', base: row === openRow ? -OPEN_W : 0 };
+}
+function move(e, p) {
+  const g = G; if (!g) return;
+  if (g.type === 'drag') { e.preventDefault(); g.y = p.clientY; g.x = p.clientX; g.row.style.top = (g.y - g.dy0) + 'px'; placeDrag(); return; }
+  if (g.type === 'closing') return;
+  const dx = p.clientX - g.x0, dy = p.clientY - g.y0;
+  if (g.type === 'pending') {
+    if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) > 1) e.preventDefault();   // waagerecht: Seite nicht scrollen lassen
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+    if (Math.abs(dy) > Math.abs(dx)) { G = null; return; }                       // senkrecht = scrollen
+    g.type = 'swipe';
   }
-  row.parentElement.classList.add('target');
+  e.preventDefault();
+  const now = performance.now(), dt = Math.max(1, now - g.lt);
+  g.vx = 0.7 * ((p.clientX - g.lx) / dt) + 0.3 * g.vx; g.lx = p.clientX; g.lt = now;
+  let x = g.base + dx;
+  if (x > 0) x = x / 4;                                                          // nach rechts nur federn
+  const w = g.row.offsetWidth, armed = x < -w * 0.55;
+  if (armed !== !!g.armed) { g.armed = armed; haptic(); }
+  g.x = x; setX(g.row, x, false);
 }
-function endDrag() {
-  cancelAnimationFrame(scrollTimer);
-  document.body.classList.remove('dragging');
-  document.querySelectorAll('.card.target').forEach(c => c.classList.remove('target'));
-  blockClick = Date.now() + 300;
-  document.querySelectorAll('#list .card[data-cat]').forEach(card => {
-    [...card.querySelectorAll(':scope > .row:not(.done)')].forEach((r, i) => {
-      const it = S.items.find(x => x.id === r.dataset.id); if (!it) return;
-      it.pos = i;
-      if (card.dataset.cat !== '_ohne' && it.cat !== card.dataset.cat) { it.cat = card.dataset.cat; learn(it); }
+function end(cancel) {
+  const g = G; G = null; if (!g) return;
+  if (g.type === 'drag') return endDrag(g);
+  if (g.type === 'closing') { blockClick = Date.now() + 250; return; }
+  if (g.type === 'pending' && g.row === openRow) { closeOpenRow(); blockClick = Date.now() + 250; return; }
+  if (g.type !== 'swipe') return;
+  blockClick = Date.now() + 250;
+  const row = g.row, x = g.x || 0, v = g.vx, w = row.offsetWidth;
+  if (!cancel && (x < -w * 0.55 || (v < -1.2 && x < -OPEN_W))) {               // weit oder mit Schwung: löschen
+    setX(row, -w); haptic(); setTimeout(() => deleteItem(row.dataset.id, row), 160);
+  } else if (!cancel && v < 0.3 && (x < -OPEN_W * 0.4 || v < -0.35)) {        // halb: Löschen-Knopf zeigen
+    setX(row, -OPEN_W); row.classList.add('open'); openRow = row;
+  } else { setX(row, 0); row.classList.remove('open'); if (openRow === row) openRow = null; }
+}
+
+// Ziehen: Eintrag hängt am Finger, die anderen rutschen weich zur Seite
+function startDrag(p) {
+  const g = G, row = g.row, r = row.getBoundingClientRect();
+  const ph = document.createElement('div'); ph.className = 'ph'; ph.style.height = r.height + 'px';
+  row.before(ph); g.ph = ph; g.dy0 = p.clientY - r.top; g.y = p.clientY; g.x = p.clientX;
+  Object.assign(row.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: '0' });
+  row.classList.add('drag'); document.body.classList.add('dragging'); haptic();
+  const tick = () => {
+    if (G !== g) return;
+    const H = innerHeight, v = g.y < 100 ? -(100 - g.y) / 5 : g.y > H - 100 ? (g.y - (H - 100)) / 5 : 0;
+    if (v) { scrollBy(0, v); placeDrag(); }
+    scrollRAF = requestAnimationFrame(tick);
+  };
+  scrollRAF = requestAnimationFrame(tick);
+}
+const layTop = el => { const t = getComputedStyle(el).transform; return el.getBoundingClientRect().top - (t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0); };
+function placeDrag() {
+  const g = G, y = g.y, ph = g.ph;
+  const pt = layTop(ph); if (y >= pt && y < pt + ph.offsetHeight) return;          // über der Lücke: bleibt
+  let parent = null, ref;
+  for (const r of L.querySelectorAll('.card[data-cat] > .row:not(.drag)')) {
+    const t = layTop(r), h = r.offsetHeight;
+    if (y >= t && y < t + h) {
+      const before = y < t + h / 2;
+      if ((before && r.previousElementSibling === ph) || (!before && r.nextElementSibling === ph)) return;
+      parent = r.parentElement; ref = before ? r : r.nextElementSibling; break;
+    }
+  }
+  if (!parent) {                                                                 // über einer Gruppen-Überschrift
+    for (const sec of L.querySelectorAll('section')) {
+      const card = sec.querySelector('.card[data-cat]'); if (!card) continue;
+      const t = layTop(sec); if (y < t || y >= t + sec.offsetHeight) continue;
+      if (y < layTop(card)) { if (card.firstElementChild === ph) return; parent = card; ref = card.firstElementChild; }
+      else { if (card.lastElementChild === ph) return; parent = card; ref = null; }
+      break;
+    }
+  }
+  if (!parent) return;
+  flip(() => parent.insertBefore(ph, ref));
+  haptic();
+}
+function flip(change) {
+  const els = [...L.querySelectorAll('.row:not(.drag), section > h2, .ph')];
+  const a = els.map(el => el.getBoundingClientRect().top);
+  change();
+  els.forEach(el => { el.style.transition = 'none'; el.style.transform = ''; });
+  const b = els.map(el => el.getBoundingClientRect().top);
+  els.forEach((el, i) => { if (a[i] !== b[i]) el.style.transform = `translateY(${a[i] - b[i]}px)`; });
+  L.offsetHeight;
+  els.forEach((el, i) => { el.style.transition = 'transform .2s cubic-bezier(.2,.9,.3,1)'; el.style.transform = ''; });
+}
+function endDrag(g) {
+  cancelAnimationFrame(scrollRAF);
+  blockClick = Date.now() + 250;
+  const row = g.row, ph = g.ph, r = ph.getBoundingClientRect();
+  row.classList.add('drop');
+  row.style.transition = 'top .18s cubic-bezier(.2,.9,.3,1), left .18s';
+  row.style.top = r.top + 'px'; row.style.left = r.left + 'px';
+  setTimeout(() => {
+    ph.replaceWith(row); row.removeAttribute('style'); row.classList.remove('drag', 'drop');
+    document.body.classList.remove('dragging');
+    L.querySelectorAll('.card[data-cat]').forEach(card => {
+      [...card.querySelectorAll(':scope > .row:not(.done)')].forEach((el, i) => {
+        const it = S.items.find(x => x.id === el.dataset.id); if (!it) return;
+        it.pos = i;
+        if (card.dataset.cat !== '_ohne' && it.cat !== card.dataset.cat) { it.cat = card.dataset.cat; learn(it); }
+      });
     });
-  });
-  save(); render();
+    save(); render();
+  }, 190);
 }
 
 render();
