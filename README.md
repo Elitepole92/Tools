@@ -31,7 +31,9 @@ Web-Version der Einkaufslisten-App zum Testen: https://elitepole92.github.io/Too
 - Autovervollständigung ab 2 Buchstaben: eigene Artikel zuerst, dazu rund 250 gängige Artikel (`COMMON_RAW`) mit passender Gruppe. Ergänzt auch den letzten Teil einer Mehrfach-Eingabe samt Menge.
 - Läden mit eigenem Laufweg (Reihenfolge der Warengruppen), Vorlagen mit typischem Laufweg für Lidl, Rewe und Penny. Die Liste sortiert sich nach dem gewählten Laden, oben die Route mit den Stationen.
 - Abhaken („Im Wagen“), Abgehakte entfernen, Einträge bearbeiten, Rückgängig.
-- Verschieben per Drag & Drop am Griff (≡) rechts, auch in eine andere Gruppe (wird gemerkt). Löschen per Wischen nach links (kurz: Knopf „Löschen“, weit: sofort).
+- Verschieben per Drag & Drop am Griff (≡) rechts: Eintrag hängt am Finger, die anderen rutschen weich zur Seite; auch in eine andere Gruppe (wird gemerkt).
+- Löschen per Wischen nach links (kurz oder halb: Knopf „Löschen“, weit oder mit Schwung: sofort). Touch-Events statt Pointer-Events für zuverlässiges Wischen auf dem iPhone.
+- Abhaken mit Animation; umsortiert wird erst nach kurzer Pause. Haptik auf Android (Vibration) und iPhone ab iOS 18 (über einen versteckten Schalter).
 - Warengruppen umbenennen, sortieren, anlegen, löschen.
 - Speicher: nur lokal im Browser (`localStorage`, Schlüssel `einkaufsliste.v1`), kein Abgleich zwischen Geräten. Übertragen per „Daten sichern“ (Text kopieren/einfügen).
 - Artikel per Link hinzufügen: `…/einkaufsliste/?add=Milch%20und%20Brot` (z. B. aus einem Kurzbefehl).
