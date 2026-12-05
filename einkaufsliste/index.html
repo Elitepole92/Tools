@@ -166,6 +166,26 @@ const TEMPLATES = {
   lidl:  { name: 'Lidl',  emoji: '🔵', order: ['obst','blumen','brot','fruehstueck','nudeln','vorrat','suess','getraenke','drogerie','haushalt','tier','aktion','fleisch','wurstkaese','kuehl','wein','tk','sonstiges'] },
   rewe:  { name: 'Rewe',  emoji: '🔴', order: ['blumen','obst','fleisch','wurstkaese','kuehl','fruehstueck','nudeln','vorrat','suess','wein','tk','drogerie','haushalt','tier','aktion','getraenke','brot','sonstiges'] },
   penny: { name: 'Penny', emoji: '🟡', order: ['obst','brot','blumen','aktion','nudeln','vorrat','fruehstueck','suess','drogerie','haushalt','tier','getraenke','wein','fleisch','wurstkaese','kuehl','tk','sonstiges'] }};
+// Gängige Artikel für die Autovervollständigung, mit passender Gruppe
+const COMMON_RAW = {
+  obst: 'Äpfel,Bananen,Birnen,Orangen,Mandarinen,Clementinen,Zitronen,Limetten,Weintrauben,Erdbeeren,Himbeeren,Heidelbeeren,Kiwis,Mango,Ananas,Melone,Wassermelone,Nektarinen,Pfirsiche,Pflaumen,Avocado,Tomaten,Cherrytomaten,Gurke,Salat,Eisbergsalat,Feldsalat,Rucola,Spinat,Paprika,Zwiebeln,Rote Zwiebeln,Frühlingszwiebeln,Knoblauch,Kartoffeln,Süßkartoffeln,Karotten,Möhren,Zucchini,Aubergine,Brokkoli,Blumenkohl,Kohlrabi,Lauch,Sellerie,Champignons,Pilze,Ingwer,Petersilie,Schnittlauch,Basilikum,Radieschen,Mais,Kürbis,Rotkohl,Weißkohl,Spargel',
+  blumen: 'Blumen,Tulpen,Rosen,Blumenstrauß,Topfpflanze,Kräutertopf',
+  brot: 'Brot,Vollkornbrot,Brötchen,Toastbrot,Baguette,Croissants,Laugenbrezel,Brezeln,Kuchen,Knäckebrot,Wraps,Tortillas,Aufbackbrötchen',
+  kuehl: 'Milch,Hafermilch,H-Milch,Butter,Margarine,Joghurt,Naturjoghurt,Quark,Skyr,Sahne,Schlagsahne,Saure Sahne,Schmand,Crème fraîche,Eier,Pudding,Kefir,Buttermilch,Tofu,Hummus,Frische Nudeln,Gnocchi,Pizzateig,Blätterteig',
+  wurstkaese: 'Käse,Gouda,Emmentaler,Parmesan,Mozzarella,Feta,Frischkäse,Hirtenkäse,Camembert,Reibekäse,Scheibenkäse,Wurst,Aufschnitt,Salami,Schinken,Kochschinken,Leberwurst,Fleischwurst,Mortadella,Würstchen,Wiener Würstchen',
+  fleisch: 'Hackfleisch,Rinderhack,Hähnchenbrust,Hähnchenschenkel,Putenbrust,Schnitzel,Steak,Bratwurst,Speck,Gyros,Lachs,Fischstäbchen,Thunfisch,Garnelen,Forelle',
+  tk: 'Pizza,Tiefkühlpizza,Pommes,Eis,Rahmspinat,Erbsen,TK-Gemüse,Kräuter TK,Beeren TK,Fischstäbchen TK,Eiswürfel',
+  nudeln: 'Nudeln,Spaghetti,Penne,Fusilli,Lasagneplatten,Reis,Basmatireis,Couscous,Bulgur,Mehl,Zucker,Puderzucker,Backpulver,Hefe,Vanillezucker,Haferflocken,Grieß,Speisestärke',
+  vorrat: 'Passierte Tomaten,Tomatenmark,Dosentomaten,Kidneybohnen,Kichererbsen,Linsen,Mais Dose,Thunfisch Dose,Gemüsebrühe,Olivenöl,Sonnenblumenöl,Essig,Balsamico,Senf,Ketchup,Mayonnaise,Salz,Pfeffer,Paprikapulver,Sojasoße,Pesto,Tomatensoße,Kokosmilch,Brühe',
+  fruehstueck: 'Müsli,Cornflakes,Marmelade,Honig,Nutella,Erdnussbutter,Kaffee,Kaffeebohnen,Kaffeepads,Tee,Kakao',
+  suess: 'Schokolade,Chips,Kekse,Gummibärchen,Nüsse,Erdnüsse,Salzstangen,Popcorn,Müsliriegel,Kaugummi,Studentenfutter,Cracker',
+  getraenke: 'Wasser,Mineralwasser,Sprudel,Apfelsaft,Orangensaft,Saft,Cola,Cola Zero,Limo,Eistee,Apfelschorle,Bier,Alkoholfreies Bier,Radler,Club-Mate,Energy Drink',
+  wein: 'Rotwein,Weißwein,Rosé,Sekt,Prosecco,Gin,Wodka,Rum,Whisky,Likör',
+  drogerie: 'Zahnpasta,Zahnbürste,Zahnseide,Shampoo,Spülung,Duschgel,Deo,Seife,Handseife,Toilettenpapier,Klopapier,Taschentücher,Wattepads,Wattestäbchen,Rasierer,Rasierschaum,Sonnencreme,Creme,Pflaster,Tampons,Binden,Windeln,Feuchttücher',
+  haushalt: 'Spülmittel,Spülmaschinentabs,Waschmittel,Weichspüler,Müllbeutel,Küchenrolle,Alufolie,Frischhaltefolie,Backpapier,Gefrierbeutel,Schwämme,Allzweckreiniger,Glasreiniger,Batterien,Kerzen,Teelichter,Glühbirne',
+  tier: 'Katzenfutter,Hundefutter,Katzenstreu,Leckerli,Vogelfutter'};
+const COMMON = Object.entries(COMMON_RAW).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat, count: 0 })));
+const commonCat = lower => COMMON.find(c => c.name.toLowerCase() === lower)?.cat;
 const STORE_EMOJIS = ['🏪','🛒','🥬','🧺','🥖','🧴','🍷','🏬','⭐️','🔴','🟡','🔵','🟢','🟠','🟣'];
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -232,7 +252,7 @@ function addItem(text) {
   const open = S.items.find(i => !i.done && i.name.toLowerCase() === lower);
   if (open) { if (qty) open.qty = qty; return; }
   const art = S.articles.find(a => a.name.toLowerCase() === lower);
-  const key = art?.cat && cat(art.cat) ? art.cat : guessCategory(lower);
+  const key = art?.cat && cat(art.cat) ? art.cat : (cat(commonCat(lower)) ? commonCat(lower) : guessCategory(lower));
   S.items.push({ id: uid(), name: art?.name || cap(name), qty, note: '', done: false, created: Date.now(), doneAt: 0, cat: key });
   if (art) { art.count++; art.last = Date.now(); }
   else S.articles.push({ name: cap(name), count: 1, last: Date.now(), cat: key });
@@ -291,12 +311,35 @@ function render() {
   $('list').innerHTML = h;
   renderSugg();
 }
+// Letzten Teil der Eingabe finden ("Milch, 2 But" → Kopf "Milch, ", Menge "2", Suchwort "But")
+function lastPart() {
+  const v = $('addInput').value;
+  const m = v.match(/^(.*(?:,|;|\n|\sund\s|\ssowie\s))?(.*)$/is);
+  const head = m[1] || '', last = m[2].trimStart();
+  const [qty, name] = parseQuantity(last);
+  return { head, qty, q: name.trim().toLowerCase() };
+}
+function suggestions() {
+  const { q } = lastPart(); if (q.length < 2) return [];
+  const own = new Set(S.articles.map(a => a.name.toLowerCase()));
+  const pool = [...S.articles.map(a => ({ ...a, own: true })), ...COMMON.filter(c => !own.has(c.name.toLowerCase()))];
+  const onList = new Set(S.items.filter(i => !i.done).map(i => i.name.toLowerCase()));
+  const score = a => { const n = a.name.toLowerCase();
+    if (n === q || onList.has(n)) return -1;
+    const pre = n.startsWith(q) ? 2 : n.split(/[\s-]/).some(w => w.startsWith(q)) ? 1 : n.includes(q) && q.length >= 3 ? 0 : -1;
+    return pre < 0 ? -1 : (pre + 1) * 1000 + (a.own ? 500 + Math.min(a.count, 400) : 0) - n.length; };
+  return pool.map(a => [score(a), a]).filter(([sc]) => sc >= 0).sort((a,b) => b[0] - a[0]).slice(0, 6).map(([, a]) => a);
+}
 function renderSugg() {
-  const q = $('addInput').value.trim().toLowerCase();
-  const list = q.length < 2 ? [] : S.articles.filter(a => a.name.toLowerCase().startsWith(q) && a.name.toLowerCase() !== q)
-    .sort((a,b) => b.count - a.count).slice(0, 4);
-  $('sugg').innerHTML = list.map(a => `<button class="chip" type="button" data-sugg="${esc(a.name)}">${esc(a.name)}</button>`).join('');
+  const list = suggestions();
+  $('sugg').innerHTML = list.map(a => `<button class="chip" type="button" data-sugg="${esc(a.name)}" data-scat="${esc(a.cat || '')}">${esc(cat(a.cat)?.emoji || '🛒')} ${esc(a.name)}</button>`).join('');
   $('sugg').style.display = list.length ? '' : 'none';
+}
+function pickSuggestion(name) {
+  const { head, qty } = lastPart();
+  $('addInput').value = '';
+  addItems(head + (qty ? qty + ' ' : '') + name);
+  $('addInput').focus();
 }
 
 // ---------- Blätter ----------
@@ -390,7 +433,7 @@ document.addEventListener('click', e => {
   const d = t.dataset;
   if (d.tick) { const it = S.items.find(i => i.id === d.tick); it.done = !it.done; it.doneAt = it.done ? Date.now() : 0; save(); render(); }
   else if (d.edit) openSheet({ v: 'item', id: d.edit });
-  else if (d.sugg) { $('addInput').value = ''; addItems(d.sugg); $('addInput').focus(); }
+  else if (d.sugg) pickSuggestion(d.sugg);
   else if (d.go) document.getElementById('g-' + d.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   else if (d.nav) { const [v, id] = d.nav.split(':'); saveStoreName(); openSheet({ v, id }); $('sheet').scrollTop = 0; }
   else if (d.pick !== undefined) { S.activeStore = d.pick; save(); renderSheet(); render(); }
