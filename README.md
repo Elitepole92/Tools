@@ -38,3 +38,29 @@ Web-Version der Einkaufslisten-App zum Testen: https://elitepole92.github.io/Too
 - Speicher: nur lokal im Browser (`localStorage`, Schlüssel `einkaufsliste.v1`), kein Abgleich zwischen Geräten. Übertragen per „Daten sichern“ (Text kopieren/einfügen).
 - Artikel per Link hinzufügen: `…/einkaufsliste/?add=Milch%20und%20Brot` (z. B. aus einem Kurzbefehl).
 - Home-Bildschirm-fähig und offline nutzbar (`manifest.webmanifest`, `sw.js`).
+
+## Companion-Taste (`companion-taste/`) – App für den M5StickS3
+
+Löst per Tastendruck Buttons in **Bitfocus Companion** aus – kabellos übers WLAN.
+Läuft als App im [Stick-Launcher](https://github.com/Elitepole92/stick-launcher)
+(dort *Updates suchen* → *Companion-Taste*).
+
+| Taste | Funktion |
+|---|---|
+| **A kurz** | Companion-Button 1 |
+| **B kurz** | Companion-Button 2 |
+| **A lang** | Companion-Button 3 |
+| **B lang** | Menü: Einrichten, Verbindung testen, Apps, Ausschalten |
+
+- Die Tasten wirken **auch bei ausgeschaltetem Display sofort**. Nach jedem Druck blitzt die
+  Kachel grün (Companion hat angenommen) oder rot (Fehler, Grund steht unten).
+- **Einrichten:** Menü → *Einrichten* → am Handy ins WLAN `Companion-Setup` → WLAN der
+  Veranstaltung, IP des Companion-Rechners und die drei Buttons eintragen
+  (Seite / Zeile / Spalte, wie in Companion am Button angezeigt, z. B. 1/0/3).
+- **Protokoll:** HTTP (Port 8000, `POST /api/location/<Seite>/<Zeile>/<Spalte>/press`) oder
+  UDP (Port 51235, `LOCATION <Seite>/<Zeile>/<Spalte> PRESS`, muss in Companion unter
+  *Settings → Protocols* eingeschaltet werden). HTTP meldet zurück, ob es geklappt hat.
+- Display aus nach 30 s, Tiefschlaf nach 30 min ohne Tastendruck (A/B weckt).
+- Firmware: `companion-taste/firmware/companion/`. Bei jedem Push baut GitHub Actions sie
+  und legt sie ins Release `companion-firmware` (dort holt sie der Launcher).
+  Für ein Update die Version in `companion-taste/firmware/companion/VERSION` erhöhen.
